@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Diorama</title>
+<meta name="description" content="A cut-paper diorama you build and keep. Cut layers, place trees, houses and birds, let the day pass, and send it as a postcard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--ink:#2B2520;--paper:#FBF7F0}
+html{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;min-height:100%;background:var(--wall,#EFE8DD);font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--ink);display:flex;flex-direction:column;transition:background .8s,color .8s;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #E4572E;outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 4px;gap:10px}
+.top a{color:inherit;opacity:.55;font-size:13px;text-decoration:none}
+.top a:hover{opacity:1}
+.title{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:30px;line-height:1}
+.saved{font-size:12px;opacity:.5;min-width:90px;text-align:right}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 16px 14px;perspective:1400px}
+.stage{position:relative;width:min(540px,88vw,calc((100dvh - 230px)*.8));aspect-ratio:4/5;border-radius:6px;overflow:hidden;transform-style:preserve-3d;
+  box-shadow:0 30px 60px -30px rgba(40,25,10,.55),0 2px 0 rgba(0,0,0,.04);will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage.cutting,.stage.placing{cursor:crosshair}
+.layer{position:absolute;inset:-7%;width:114%;height:114%;will-change:transform;pointer-events:none}
+.layer svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.layer .hit{pointer-events:visiblePainted;cursor:pointer}
+.layer .sun{cursor:grab}
+.stage.cutting .layer .hit{pointer-events:none}
+.stage.placing .layer .sun{pointer-events:none}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.35;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.fibers{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.45;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.02 .3' numOctaves='2'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>")}
+.draw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* toolbar */
+.bar{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 14px 8px}
+.grp{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:4px;box-shadow:0 6px 18px -12px rgba(40,25,10,.5)}
+.t{border:0;background:none;border-radius:999px;height:36px;min-width:36px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#2B2520;cursor:pointer;white-space:nowrap}
+.t svg{width:20px;height:20px;flex:none}
+.t:hover{background:rgba(43,37,32,.07)}
+.t[aria-pressed="true"]{background:#2B2520;color:#FBF7F0}
+.t.hot{background:#E4572E;color:#fff}
+.t:disabled{opacity:.35;cursor:default}
+.t.only{padding:0;width:36px;justify-content:center}
+#snd[aria-pressed]{background:none;color:#2B2520}#snd[aria-pressed="false"]{opacity:.5}
+.hint{text-align:center;font-size:13px;opacity:.62;margin:2px 16px 18px;line-height:1.5;min-height:20px}
+
+/* postcard */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(30,22,16,.55);display:grid;place-items:center;padding:20px}
+.card{background:#FBF7F0;border-radius:14px;padding:16px;max-width:min(440px,92vw);display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.card img{width:100%;max-height:68dvh;object-fit:contain;display:block;border-radius:4px;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.card .row{display:flex;gap:8px;justify-content:flex-end}
+.card .b{border:0;border-radius:999px;padding:9px 16px;font-weight:600;font-size:13px;cursor:pointer;background:rgba(43,37,32,.08);text-decoration:none;color:#2B2520}
+.card .b.main{background:#2B2520;color:#FBF7F0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);opacity:0;background:#2B2520;color:#FBF7F0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;transition:opacity .3s,transform .3s;pointer-events:none;z-index:60}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:560px){.t .lbl{display:none}.t{padding:0 10px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a id="back" href="../../">← 30 days</a>
+  <span class="title">Paper Diorama</span>
+  <span class="saved" id="saved">Saved</span>
+</div>
+<div class="wrap"><div class="stage" id="stage" role="application" aria-label="A cut-paper diorama. Drag the sun, tap a hill to change its paper, cut new layers, and place trees, houses and birds."></div></div>
+<div class="bar">
+  <div class="grp" role="group" aria-label="Make">
+    <button class="t" id="mCut" type="button" aria-pressed="false" title="Cut a layer (X)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.2 15 19 3M15.8 15 5 3"/></svg><span class="lbl">Cut</span></button>
+    <button class="t only" id="mPine" type="button" aria-pressed="false" title="Place a pine tree" aria-label="Place a pine tree"><svg viewBox="-16 -36 32 40"><polygon points="0,-34 10,-18 6,-18 14,-4 -14,-4 -6,-18 -10,-18" fill="#4F7A55"/><rect x="-2" y="-4" width="4" height="6" fill="#7A5236"/></svg></button>
+    <button class="t only" id="mTree" type="button" aria-pressed="false" title="Place a round tree" aria-label="Place a round tree"><svg viewBox="-16 -36 32 40"><circle cy="-20" r="12" fill="#7FA176"/><rect x="-2" y="-9" width="4" height="11" fill="#7A5236"/></svg></button>
+    <button class="t only" id="mHouse" type="button" aria-pressed="false" title="Place a house" aria-label="Place a house"><svg viewBox="-18 -34 36 38"><rect x="-12" y="-18" width="24" height="18" fill="#F4EBDD"/><polygon points="-16,-17 0,-31 16,-17" fill="#D36363"/><rect x="-4" y="-13" width="8" height="7" fill="#F2B84B"/></svg></button>
+    <button class="t only" id="mBird" type="button" aria-pressed="false" title="Place a bird in the sky" aria-label="Place a bird in the sky"><svg viewBox="-12 -10 24 14"><path d="M-10,0 Q-5,-7 0,0 Q5,-7 10,0" fill="none" stroke="#2B2520" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="grp" role="group" aria-label="Scene">
+    <button class="t" id="time" type="button" aria-pressed="false" title="Let the day pass (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11"/></svg><span class="lbl">Let time pass</span></button>
+    <button class="t only" id="undo" type="button" title="Undo (Cmd+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="t only" id="snd" type="button" aria-pressed="true" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    <button class="t" id="card" type="button" title="Make a postcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 9h4M14 12h4M6 9h5v6H6z"/></svg><span class="lbl">Postcard</span></button>
+    <button class="t" id="again" type="button" title="Start a new scene"><span class="lbl" style="display:inline">New</span></button>
+  </div>
+</div>
+<p class="hint" id="hint"></p>
+
+<div class="modal" id="modal" hidden>
+  <div class="card">
+    <img id="cardImg" alt="Your diorama as a postcard">
+    <div class="row"><button class="b" id="cardClose" type="button">Close</button><a class="b main" id="cardSave" download="paper-diorama.png">Save image</a></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const PALETTES=[
+  {name:'Peach',wall:'#EFE4DA',sky:['#FBD9C4','#F7B8A1'],sun:'#FFF3D6',layers:['#F4A58C','#E98270','#D36363','#A94F5C','#6E3A4E'],frame:'#F8F1E8'},
+  {name:'Sage',wall:'#E8ECE2',sky:['#EEF2E4','#D9E4CF'],sun:'#FFF8E3',layers:['#BCD1B0','#9DBC92','#7FA176','#5E8259','#3E5E3E'],frame:'#F7F4EC'},
+  {name:'Ocean',wall:'#E3EEF2',sky:['#E6F3F7','#BFE1EC'],sun:'#FFFBEA',layers:['#9FD0E0','#6CB4CE','#3F93B6','#2A6F96','#1C4C6E'],frame:'#F7F4EC'},
+  {name:'Lilac',wall:'#ECE7F3',sky:['#F3EEFA','#DCD0F0'],sun:'#FFF6E8',layers:['#C9B4EA','#AE93DE','#8F73C9','#6E55A8','#4A3A7A'],frame:'#FAF7F2'},
+  {name:'Citrus',wall:'#F6EEDB',sky:['#FFF4D4','#FFE09A'],sun:'#FFFDF3',layers:['#FFC857','#F7A541','#EA7E32','#C9572B','#8C3A22'],frame:'#FBF6EA'}
+];
+const NIGHT={sky:['#151A36','#3A3266'],land:'#141631'};
+const DUSK=['#8E7CC3','#FFA27F'];
+const VB={w:400,h:500},rnd=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const toHex=c=>c[0]==='#'?c:'#'+c.match(/\d+/g).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{a=toHex(a);b=toHex(b);const A=hex(a),B=hex(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+const SAVE='paper-diorama-refined';
+let D=null,S=null,mode='look',lastPal=-1;
+
+/* ---------- edges ---------- */
+function edgeFromPoints(pts){
+  let d='M-40,'+(VB.h+40)+' L-40,'+pts[0][1].toFixed(1)+' L'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+  for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];d+=' Q'+p[0].toFixed(1)+','+p[1].toFixed(1)+' '+((p[0]+q[0])/2).toFixed(1)+','+((p[1]+q[1])/2).toFixed(1)}
+  const last=pts[pts.length-1];d+=' L'+last[0].toFixed(1)+','+last[1].toFixed(1)+' L'+(VB.w+40)+','+last[1].toFixed(1)+' L'+(VB.w+40)+','+(VB.h+40)+' Z';return d}
+function edge(style,base,amp){
+  const pts=[],ph=rnd()*10,ph2=rnd()*10,f=.012+rnd()*.01;
+  if(style==='mountains'){let x=-20;while(x<VB.w+40){const peak=rnd()<.5;pts.push([x,base-(peak?amp*(.6+rnd()*.7):amp*rnd()*.25)]);x+=30+rnd()*50}}
+  else for(let x=-20;x<=VB.w+20;x+=10){let y=base+Math.sin(x*f+ph)*amp+Math.sin(x*f*2.3+ph2)*amp*.35;if(style==='waves')y+=Math.sin(x*.06+ph)*amp*.25;pts.push([x,y])}
+  return edgeFromPoints(pts)}
+
+/* ---------- a new scene, as plain data so it can be saved ---------- */
+function generate(){
+  let pi;do{pi=Math.floor(rnd()*PALETTES.length)}while(pi===lastPal);lastPal=pi;
+  const style=['hills','mountains','waves'][Math.floor(rnd()*3)],P=PALETTES[pi];
+  const stars=[];for(let i=0;i<50;i++)stars.push([+(rnd()*400).toFixed(0),+(rnd()*300).toFixed(0),+(rnd()*1.4+.4).toFixed(1),+(.4+rnd()*.6).toFixed(2)]);
+  const clouds=[];for(let i=0;i<2+Math.floor(rnd()*2);i++)clouds.push([+(rnd()*360).toFixed(0),+(70+rnd()*140).toFixed(0),+(50+rnd()*60).toFixed(0),+(14+rnd()*8).toFixed(0)]);
+  const land=P.layers.map((c,i)=>({d:edge(style,230+i*48+rnd()*12,(style==='mountains'?38:20)+rnd()*16-i*2),ci:i,depth:+(.3+i*.17).toFixed(2)}));
+  return {pi,sun:{x:100+rnd()*200,y:110+rnd()*60,r:34+rnd()*18},stars,clouds,land,arch:rnd()<.5,stickers:[],history:[],made:Date.now()};
+}
+
+const SHADOW='<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="-3" stdDeviation="5" flood-color="#2a1a10" flood-opacity=".28"/></filter><filter id="sd" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1a0f08" flood-opacity=".32"/></filter><filter id="ss" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1a0f08" flood-opacity=".35"/></filter><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>';
+function layerDiv(depth,inner,extra){const d=document.createElement('div');d.className='layer';d.dataset.depth=depth;if(extra)d.style.cssText=extra;
+  d.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+VB.w+' '+VB.h+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+SHADOW+'</defs>'+inner+'</svg>';return d}
+
+function render(animate){
+  const P=PALETTES[D.pi],stage=$('stage');stage.innerHTML='';S={P,land:[],skyLayer:null,frame:null};
+  stage.appendChild(layerDiv(0,'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s0" offset="0"/><stop id="s1" offset="1"/></linearGradient></defs><rect width="400" height="500" fill="url(#sky)"/>'));
+  stage.appendChild(layerDiv(.05,'<g id="stars" opacity="0">'+D.stars.map(s=>'<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+s[2]+'" fill="#FFF6D8" opacity="'+s[3]+'"/>').join('')+'</g>'));
+  stage.appendChild(layerDiv(.12,'<circle id="halo" r="1" opacity=".35"/><circle id="sun" class="hit sun" r="1" filter="url(#sd)"/>'));
+  S.skyLayer=layerDiv(.2,D.clouds.map(c=>'<rect class="cloud" x="'+c[0]+'" y="'+c[1]+'" width="'+c[2]+'" height="'+c[3]+'" rx="10" fill="#FFFFFF" opacity=".85" filter="url(#sd)"/>').join('')+'<g class="stk"></g>');
+  stage.appendChild(S.skyLayer);
+  D.land.forEach(l=>addLandEl(l));
+  const hole=D.arch?'M70,470 L70,170 A130,130 0 0 1 330,170 L330,470 Z':'M200,85 a150,150 0 1,0 0.1,0 Z';
+  S.frame=layerDiv(1.25,'<filter id="fr" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1a0f08" flood-opacity=".35"/></filter><path fill-rule="evenodd" d="M-20,-20 H420 V520 H-20 Z '+hole+'" fill="'+P.frame+'" filter="url(#fr)"/>','inset:-3%;width:106%;height:106%');
+  stage.appendChild(S.frame);
+  stage.insertAdjacentHTML('beforeend','<div class="grain"></div><div class="fibers"></div><svg class="draw" viewBox="0 0 400 500" preserveAspectRatio="none" aria-hidden="true"><path id="drawPath" fill="none" stroke="#2B2520" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/><g id="ghost" opacity=".55"></g></svg>');
+  D.stickers.forEach(s=>stickerEl(s));
+  refreshLayers();
+  if(animate)S.layers.forEach((l,i)=>l.el.querySelector('svg').animate([{transform:'translateY(40px)',opacity:0},{transform:'none',opacity:1}],{duration:500+i*70,easing:'cubic-bezier(.2,.8,.2,1)'}));
+  paintTime();updateUndo();
+}
+function refreshLayers(){S.layers=[...$('stage').querySelectorAll('.layer')].map(el=>({el,depth:+el.dataset.depth}))}
+function addLandEl(l){
+  const div=layerDiv(l.depth,'<path class="hit land" d="'+l.d+'" filter="url(#sh)"/><g class="stk"></g>');
+  const item={div,path:div.querySelector('path'),g:div.querySelector('.stk'),data:l};S.land.push(item);
+  if(S.frame)S.frame.before(div);else $('stage').appendChild(div);return item}
+
+/* ---------- paper cut-outs: trees, houses, birds ---------- */
+function stickerSVG(type){
+  if(type==='pine')return '<polygon data-c="#4F7A55" points="0,-34 10,-18 6,-18 14,-4 -14,-4 -6,-18 -10,-18"/><rect data-c="#7A5236" x="-2" y="-5" width="4" height="7"/>';
+  if(type==='tree')return '<rect data-c="#7A5236" x="-2" y="-10" width="4" height="12"/><circle data-c="#7FA176" cy="-21" r="12"/><circle data-c="#93B489" cx="-4" cy="-24" r="5" opacity=".6"/>';
+  if(type==='house')return '<rect data-c="#F4EBDD" x="-12" y="-18" width="24" height="18"/><polygon data-c="roof" points="-16,-17 0,-31 16,-17"/><circle class="glow" cx="0" cy="-9.5" r="9" fill="#FFC86B" opacity="0" filter="url(#glow)"/><rect class="win" x="-4.5" y="-13" width="9" height="7"/><rect data-c="#8A6A55" x="5" y="-8" width="4" height="8"/>';
+  return '<path class="wing" d="M-10,0 Q-5,-7 0,0 Q5,-7 10,0" fill="none" stroke="#2B2520" stroke-width="2.2" stroke-linecap="round"><animate attributeName="d" dur="'+(0.7+rnd()*.5).toFixed(2)+'s" repeatCount="indefinite" values="M-10,0 Q-5,-7 0,0 Q5,-7 10,0;M-10,-3 Q-5,2 0,0 Q5,2 10,-3;M-10,0 Q-5,-7 0,0 Q5,-7 10,0"/></path>';
+}
+function stickerEl(s){
+  const parent=s.li<0?S.skyLayer.querySelector('.stk'):(S.land[s.li]&&S.land[s.li].g);if(!parent)return null;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('transform','translate('+s.x.toFixed(1)+','+s.y.toFixed(1)+') scale('+(s.flip?-s.s:s.s).toFixed(2)+','+s.s.toFixed(2)+')');
+  if(s.type!=='bird')g.setAttribute('filter','url(#ss)');
+  g.innerHTML=stickerSVG(s.type);parent.appendChild(g);s.el=g;return g}
+
+/* ---------- time of day follows the sun ---------- */
+function nightK(){return clamp((D.sun.y-150)/240,0,1)}
+function paintTime(){
+  if(!S)return;const P=S.P,s=D.sun,k=nightK();
+  let top,bottom;
+  if(k<.5){const t=k/.5;top=mix(P.sky[0],DUSK[0],t);bottom=mix(P.sky[1],DUSK[1],t)}
+  else{const t=(k-.5)/.5;top=mix(DUSK[0],NIGHT.sky[0],t);bottom=mix(DUSK[1],NIGHT.sky[1],t)}
+  $('s0').setAttribute('stop-color',top);$('s1').setAttribute('stop-color',bottom);
+  $('stars').setAttribute('opacity',clamp((k-.35)/.5,0,1).toFixed(2));
+  const sunC=mix(P.sun,'#FFB36B',Math.min(1,k*1.6));
+  for(const id of['sun','halo']){const el=$(id);el.setAttribute('cx',s.x.toFixed(1));el.setAttribute('cy',s.y.toFixed(1));el.setAttribute('r',(id==='sun'?s.r:s.r*1.6).toFixed(1));el.setAttribute('fill',sunC)}
+  S.land.forEach((l,i)=>{const dim=k*(.35+i*.06);l.path.setAttribute('fill',mix(P.layers[l.data.ci%P.layers.length],NIGHT.land,dim));
+    l.g.querySelectorAll('[data-c]').forEach(el=>{const c=el.dataset.c==='roof'?P.layers[(l.data.ci+2)%P.layers.length]:el.dataset.c;el.setAttribute('fill',mix(c,NIGHT.land,dim*.9))})});
+  const lit=clamp((k-.45)/.25,0,1);
+  document.querySelectorAll('.win').forEach(w=>w.setAttribute('fill',mix('#5E4E44','#FFD27A',lit)));
+  document.querySelectorAll('.glow').forEach(g=>g.setAttribute('opacity',(lit*.85).toFixed(2)));
+  document.querySelectorAll('.wing').forEach(w=>w.setAttribute('stroke',mix('#2B2520','#D9D3E8',k)));
+  document.querySelectorAll('.cloud').forEach(c=>c.setAttribute('fill',mix('#FFFFFF','#6C6A9C',k)));
+  document.body.style.setProperty('--wall',mix(P.wall,'#2B2742',k*.8));document.body.style.color=k>.55?'#E8E2D4':'#2B2520';
+  crickets(k);
+}
+
+/* ---------- saving ---------- */
+let saveT;
+function persist(){clearTimeout(saveT);$('saved').textContent='Saving…';saveT=setTimeout(()=>{
+  try{localStorage.setItem(SAVE,JSON.stringify({...D,stickers:D.stickers.map(({el,...s})=>s)}));$('saved').textContent='Saved'}catch(e){$('saved').textContent='Not saved'}},350)}
+function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.land&&s.land.length&&PALETTES[s.pi]){lastPal=s.pi;s.stickers=s.stickers||[];s.history=s.history||[];return s}}catch(e){}return null}
+
+/* ---------- modes ---------- */
+const HINTS={
+  look:'Drag the sun to change the time of day. Tap a hill to change its paper. Everything you make is saved here.',
+  cut:'Draw a line across the window, from one side to the other. That becomes the edge of a new paper layer.',
+  pine:'Tap a hill to plant a pine. Trees on far hills come out smaller.',tree:'Tap a hill to plant a tree. Trees on far hills come out smaller.',
+  house:'Tap a hill to put a house there. Its window lights up when night falls.',bird:'Tap the sky to let a bird fly there.'
+};
+const MODEBTN={cut:'mCut',pine:'mPine',tree:'mTree',house:'mHouse',bird:'mBird'};
+function setMode(m){
+  mode=(mode===m)?'look':m;
+  for(const k in MODEBTN)$(MODEBTN[k]).setAttribute('aria-pressed',mode===k);
+  $('stage').classList.toggle('cutting',mode==='cut');$('stage').classList.toggle('placing',!!HINTS[mode]&&mode!=='look'&&mode!=='cut');
+  $('hint').textContent=HINTS[mode];$('ghost').innerHTML='';
+}
+for(const k in MODEBTN)$(MODEBTN[k]).onclick=()=>{setMode(k);audioOn()};
+
+/* ---------- pointer ---------- */
+function toVB(e){const r=$('stage').getBoundingClientRect();const lx=(e.clientX-r.left)/r.width,ly=(e.clientY-r.top)/r.height;return[((lx+.07)/1.14)*VB.w,((ly+.07)/1.14)*VB.h]}
+const toDraw=q=>[(q[0]/VB.w*1.14-.07)*VB.w,(q[1]/VB.h*1.14-.07)*VB.h];
+// which paper layer is under a point: the nearest one whose shape contains it
+function landAt(e){
+  for(let i=S.land.length-1;i>=0;i--){const p=S.land[i].path,svg=p.ownerSVGElement,pt=svg.createSVGPoint();const v=toVB(e);pt.x=v[0];pt.y=v[1];if(p.isPointInFill(pt))return i}
+  return -1}
+let drag=null,cutPts=null,down=null;
+$('stage').addEventListener('pointerdown',e=>{
+  audioOn();
+  if(mode==='cut'){e.preventDefault();$('stage').setPointerCapture(e.pointerId);cutPts=[toVB(e)];return}
+  if(mode!=='look'){e.preventDefault();place(e);return}
+  const t=e.target;
+  if(t.id==='sun'){e.preventDefault();$('stage').setPointerCapture(e.pointerId);const[x,y]=toVB(e);drag={dx:D.sun.x-x,dy:D.sun.y-y};t.style.cursor='grabbing';stopTime();return}
+  if(t.classList&&t.classList.contains('land'))down={t,x:e.clientX,y:e.clientY};
+});
+$('stage').addEventListener('pointermove',e=>{
+  if(cutPts){const p=toVB(e),l=cutPts[cutPts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>6){cutPts.push(p);if(cutPts.length%3===0)snip(true)}
+    $('drawPath').setAttribute('d','M'+cutPts.map(q=>toDraw(q).map(v=>v.toFixed(1)).join(',')).join(' L'));return}
+  if(drag){const[x,y]=toVB(e);D.sun.x=clamp(x+drag.dx,40,360);D.sun.y=clamp(y+drag.dy,60,470);paintTime();return}
+  if(mode!=='look'&&mode!=='cut'){const[x,y]=toDraw(toVB(e));$('ghost').innerHTML='<g transform="translate('+x.toFixed(1)+','+y.toFixed(1)+')">'+stickerSVG(mode).replace(/data-c="([^"]+)"/g,(m,c)=>'fill="'+(c==='roof'?'#D36363':c)+'"').replace('class="win"','fill="#F2B84B"')+'</g>'}
+});
+$('stage').addEventListener('pointerleave',()=>{$('ghost').innerHTML=''});
+$('stage').addEventListener('pointerup',e=>{
+  if(cutPts){const pts=cutPts;cutPts=null;$('drawPath').setAttribute('d','');
+    if(pts.length>3&&Math.abs(pts[pts.length-1][0]-pts[0][0])>60){if(pts[0][0]>pts[pts.length-1][0])pts.reverse();
+      const n=S.land.length,l={d:edgeFromPoints(pts),ci:Math.floor(rnd()*S.P.layers.length),depth:+(.3+n*.17).toFixed(2)};
+      D.land.push(l);D.history.push('land');const item=addLandEl(l);refreshLayers();
+      item.div.querySelector('svg').animate([{transform:'translateY(70px) rotate(-1deg)',opacity:0},{transform:'translateY(-6px)',opacity:1,offset:.7},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
+      paintTime();snip(false);rustle(.9);persist();updateUndo();setMode('cut')}
+    else toast('Draw all the way across to cut a layer');
+    return}
+  if(drag){drag=null;$('sun').style.cursor='';persist();return}
+  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<6){const item=S.land.find(l=>l.path===down.t);
+    if(item){item.data.ci=(item.data.ci+1)%S.P.layers.length;paintTime();rustle(.6);persist();
+      item.div.querySelector('svg').animate([{transform:'none'},{transform:'translateY(-10px) scale(1.01)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}}
+  down=null;
+});
+function place(e){
+  const[x,y]=toVB(e);let li;
+  if(mode==='bird'){li=-1;if(landAt(e)>=0&&y>200){toast('Birds go in the sky');return}}
+  else{li=landAt(e);if(li<0){toast('Tap on a hill to place it');return}}
+  const s={type:mode,li,x,y,s:li<0?.8+rnd()*.4:.55+li*.13,flip:rnd()<.5};
+  D.stickers.push(s);D.history.push('sticker');const g=stickerEl(s);paintTime();
+  if(g)g.animate([{transform:g.getAttribute('transform')+' translate(0,-14)',opacity:0},{transform:g.getAttribute('transform'),opacity:1}],{duration:320,easing:'cubic-bezier(.2,.9,.3,1.3)'});
+  tap();persist();updateUndo();
+}
+
+/* ---------- undo ---------- */
+function updateUndo(){$('undo').disabled=!D.history.length}
+function undo(){
+  const last=D.history.pop();if(!last){return}
+  if(last==='sticker'){const s=D.stickers.pop();if(s&&s.el)s.el.remove()}
+  else{const idx=D.land.length-1;D.land.pop();const item=S.land.pop();if(item)item.div.remove();
+    D.stickers=D.stickers.filter(s=>{if(s.li===idx){if(s.el)s.el.remove();return false}return true});refreshLayers()}
+  rustle(.5);paintTime();persist();updateUndo();
+}
+$('undo').onclick=undo;
+
+/* ---------- let the day pass: the sun arcs across, sets, and night comes ---------- */
+let timeOn=false,phase=0,lastT=0;
+function sunFromPhase(p){const f=p%1;return{x:40+320*f,y:470-380*Math.sin(Math.PI*Math.min(1,f*1.15))}}
+function startTime(){timeOn=true;$('time').setAttribute('aria-pressed','true');
+  // pick up from where the sun is now
+  const f=clamp((D.sun.x-40)/320,0,.99);phase=f;}
+function stopTime(){if(!timeOn)return;timeOn=false;$('time').setAttribute('aria-pressed','false');persist()}
+$('time').onclick=()=>{audioOn();timeOn?stopTime():startTime()};
+
+/* ---------- parallax ---------- */
+const target={x:0,y:0},cur={x:0,y:0};let lastMove=0;
+addEventListener('pointermove',e=>{if(drag||cutPts)return;target.x=e.clientX/innerWidth*2-1;target.y=e.clientY/innerHeight*2-1;lastMove=performance.now()});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(t){requestAnimationFrame(loop);if(!S)return;
+  const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  if(timeOn){phase+=dt/40;const p=sunFromPhase(phase);D.sun.x=p.x;D.sun.y=p.y;paintTime()}
+  if(performance.now()-lastMove>2500&&!reduced&&!drag&&!cutPts&&mode==='look'){target.x=Math.sin(t/2600)*.45;target.y=Math.cos(t/3300)*.3}
+  // hold still while you're making something, so it lands where you point
+  const still=mode!=='look'||drag;cur.x+=((still?0:target.x)-cur.x)*.07;cur.y+=((still?0:target.y)-cur.y)*.07;
+  const k=reduced?.3:1;
+  for(const l of S.layers)l.el.style.transform='translate3d('+(-cur.x*l.depth*18*k)+'px,'+(-cur.y*l.depth*12*k)+'px,0)';
+  $('stage').style.transform='rotateY('+(cur.x*6*k)+'deg) rotateX('+(-cur.y*5*k)+'deg)';
+})(0);
+
+/* ---------- postcard ---------- */
+const svgImg=svg=>new Promise((res,rej)=>{const c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  c.querySelectorAll('animate').forEach(a=>a.remove());
+  const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c))});
+function timeWord(k){return k<.15?'Morning':k<.4?'Afternoon':k<.62?'Dusk':'Night'}
+async function postcard(){
+  const W=1000,H=1250,pad=56,capH=120,c=document.createElement('canvas');c.width=W+pad*2;c.height=H+pad+capH;const x=c.getContext('2d');
+  x.fillStyle='#FBF7F0';x.fillRect(0,0,c.width,c.height);
+  x.save();x.beginPath();x.rect(pad,pad,W,H);x.clip();
+  for(const l of [...$('stage').querySelectorAll('.layer')]){
+    const isFrame=l===S.frame,o=isFrame?.03:.07,img=await svgImg(l.querySelector('svg'));
+    x.drawImage(img,pad-W*o,pad-H*o,W*(1+2*o),H*(1+2*o));
+  }
+  // paper grain on top
+  try{const g=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=getComputedStyle(document.querySelector('.grain')).backgroundImage.slice(5,-2).replace(/\\"/g,'"')});
+    x.globalAlpha=.35;x.globalCompositeOperation='multiply';for(let gx=0;gx<W;gx+=220)for(let gy=0;gy<H;gy+=220)x.drawImage(g,pad+gx,pad+gy);x.globalAlpha=1;x.globalCompositeOperation='source-over'}catch(e){}
+  x.restore();
+  x.strokeStyle='rgba(43,37,32,.12)';x.lineWidth=2;x.strokeRect(pad,pad,W,H);
+  await document.fonts.ready;
+  x.fillStyle='#2B2520';x.font='italic 54px "Instrument Serif", Georgia, serif';x.textBaseline='alphabetic';x.fillText('Paper Diorama',pad,H+pad+76);
+  x.font='600 22px Inter, system-ui, sans-serif';x.fillStyle='rgba(43,37,32,.6)';x.textAlign='right';
+  x.fillText(timeWord(nightK())+' · '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),pad+W,H+pad+72);
+  return c.toDataURL('image/png');
+}
+$('card').onclick=async()=>{stopTime();$('card').disabled=true;try{const url=await postcard();$('cardImg').src=url;$('cardSave').href=url;
+  $('cardSave').download='paper-diorama-'+new Date().toISOString().slice(0,10)+'.png';$('modal').hidden=false;rustle(1)}catch(e){toast('Could not make the postcard')}$('card').disabled=false};
+$('cardClose').onclick=()=>$('modal').hidden=true;$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+
+/* ---------- sound: paper rustles, scissors snip, crickets at night ---------- */
+let ac=null,soundOn=true,noiseBuf=null,crickG=null;
+function audioOn(){if(!soundOn)return;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();
+  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // crickets: a high tone pulsed in little bursts, only heard at night
+  const o=ac.createOscillator();o.frequency.value=4300;const am=ac.createGain();am.gain.value=0;const lfo=ac.createOscillator();lfo.frequency.value=22;const lg=ac.createGain();lg.gain.value=.5;
+  lfo.connect(lg);lg.connect(am.gain);const burst=ac.createOscillator();burst.frequency.value=1.3;burst.type='square';const bg=ac.createGain();bg.gain.value=.5;burst.connect(bg);bg.connect(am.gain);
+  crickG=ac.createGain();crickG.gain.value=0;o.connect(am);am.connect(crickG);crickG.connect(ac.destination);o.start();lfo.start();burst.start();
+  }catch(e){ac=null}}if(ac&&ac.state==='suspended')ac.resume();paintTime()}
+function noise(dur,freq,q,gain,delay){if(!ac||!soundOn)return;const t=ac.currentTime+(delay||0),s=ac.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=.7+Math.random()*.6;
+  const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+dur*.2);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+function rustle(a){noise(.22,1800,.7,.18*a);noise(.16,3200,.9,.1*a,.05)}
+function snip(light){noise(.04,5200,2,light?.05:.16);if(!light)noise(.05,4200,2,.14,.07)}
+function tap(){if(!ac||!soundOn)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(120,t+.08);
+  g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.15);noise(.08,2500,1,.06)}
+function crickets(k){if(!crickG)return;crickG.gain.setTargetAtTime(soundOn?clamp((k-.6)/.3,0,1)*.012:0,ac.currentTime,.4)}
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);$('sndWave').style.display=soundOn?'':'none';if(soundOn)audioOn();else if(crickG)crickG.gain.setTargetAtTime(0,ac.currentTime,.1)};
+
+/* ---------- misc ---------- */
+let toastT;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),1800)}
+let armed=0;
+$('again').onclick=()=>{
+  if(D.history.length&&Date.now()-armed>3000){armed=Date.now();$('again').classList.add('hot');$('again').querySelector('.lbl').textContent='Tap again';toast('This replaces your diorama. Tap New again to start over.');
+    setTimeout(()=>{$('again').classList.remove('hot');$('again').querySelector('.lbl').textContent='New'},3000);return}
+  armed=0;$('again').classList.remove('hot');$('again').querySelector('.lbl').textContent='New';
+  stopTime();setMode('look');D=generate();render(true);rustle(1);persist()};
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.key==='Escape'){if(!$('modal').hidden)$('modal').hidden=true;else if(mode!=='look')setMode(mode)}
+  if(e.key==='x'||e.key==='X')setMode('cut');
+  if(e.key==='t'||e.key==='T')$('time').click();
+});
+
+D=load();const fresh=!D;if(!D)D=generate();
+render(true);setMode('look');if(fresh)persist();
+function connect(){if(!(window.claude&&typeof window.claude.use==='function'))return false;$('back').href='https://claude.ai/artifact/8XtxNzRVg4mMWQh9EwK3sc';return true}
+if(!connect())addEventListener('load',()=>{if(!connect())setTimeout(connect,1500)});
+})();
+</script>
+</body>
+</html>
