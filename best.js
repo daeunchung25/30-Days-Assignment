@@ -10,8 +10,7 @@ window.BEST = [
   {
     title: "Ink",
     from: 26,
-    what: "I can now control how much ink falls, how far it spreads and how strong the current is, freeze the water, and capture a scene with a shutter. Each capture is kept as a small print I can save.",
-    link: "best/ink/",
+    what: "Rebuilt as a real fluid simulation running on the graphics card. Ink drops bloom, sink and curl into threads, colors mix like real dye, and I can stir the water with my hand. I control the ink amount, spread, curl and current, then freeze it and capture the scene as a print or a full-size JPG.",    link: "best/ink/",
     cover: "best/ink/ink-cover.jpg"
   },
   {
