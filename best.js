@@ -20,5 +20,19 @@ window.BEST = [
     what: "The question-a-day journal, now a real website instead of a prototype. One question a day, and each comes back about six months later. Nothing hints it’s a repeat until I answer, then my past answers appear. Streaks, freezes, real reminders and a daily calendar alert.",
     link: "best/diary/",
     cover: "best/diary/diary-cover.jpg"
+  },
+  {
+    title: "Soft Serve Stacker",
+    from: 20,
+    what: "The soft serve game, finished. Five flavors that pour differently: chocolate is thick and forgiving, strawberry snaps, twist is two colors at once. Wait too long and it melts and drips down a real waffle cone. My six tallest cones are kept on a shelf, and each one can be saved as a card.",
+    link: "best/softserve/",
+    cover: "best/softserve/softserve-cover.jpg"
+  },
+  {
+    title: "Paper Diorama",
+    from: 25,
+    what: "The paper scene became a diorama I build and keep. I cut my own layers, plant trees, houses and birds that sit between the layers, and let the day pass until the house windows light up at night. Paper and scissor sounds, crickets after dark, and it saves as a postcard.",
+    link: "best/paper/",
+    cover: "best/paper/paper-cover.jpg"
   }
 ];
