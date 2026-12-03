@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rest, refined | 30 days</title>
+<meta name="description" content="Every night of sleep drawn as a ring on a 24-hour clock, so a month becomes a pattern you can read, next to your headaches.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0C1024;--bg2:#141A38;--paper:rgba(255,255,255,.05);--ink:#ECEEFA;--muted:#9097B8;--line:rgba(255,255,255,.1);
+  --good:#8FA2FF;--short:#F2A65A;--nap:#C49BFF;--ache:#FF5D5D;--field:rgba(255,255,255,.06);
+  color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+body{margin:0;background:radial-gradient(ellipse at 30% 20%,#1B2250,var(--bg) 65%);min-height:100vh;color:var(--ink);font-family:"Manrope",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--good);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px 6px;gap:10px}
+.top a{color:var(--muted);font-size:13px;text-decoration:none}
+.top a:hover{color:var(--ink)}
+.top h1{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;font-size:34px;margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;padding:6px 22px 40px;max-width:1280px;margin:0 auto}
+.ringbox{position:relative;align-self:start}
+#rings{width:100%;height:auto;display:block;max-height:calc(100dvh - 150px)}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:30%}
+.center .l{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.center .b{font-family:"Instrument Serif",serif;font-size:clamp(30px,4.6vw,54px);line-height:1;margin:4px 0}
+.center .s{font-size:12.5px;color:var(--muted)}
+.range{position:absolute;left:0;top:0;display:flex;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:3px}
+.range button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+.range button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.key{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:6px}
+.key i{display:inline-block;width:18px;height:6px;border-radius:3px;margin-right:6px;vertical-align:2px}
+.key i.dot{width:8px;height:8px;border-radius:50%;vertical-align:0}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(8px)}
+.panel h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.panel h2 button{border:0;background:none;color:var(--good);cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0;font-weight:700;padding:0}
+.now .big{font-family:"Instrument Serif",serif;font-size:44px;line-height:1;margin:0}
+.now .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.act{border:0;border-radius:999px;padding:11px 18px;cursor:pointer;font-weight:800;font-size:14px;background:var(--ink);color:#141A38}
+.act.ghost{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:800}
+.stat span{font-size:12px;color:var(--muted)}
+.insights{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.insights li{font-size:14px;line-height:1.5;padding-left:14px;position:relative}
+.insights li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--good)}
+.insights li.ache::before{background:var(--ache)}
+.insights b{color:#fff}
+.nights{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.nights li{display:grid;grid-template-columns:86px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.nights li:first-child{border-top:0}
+.nights .d{color:var(--muted);font-size:13px}
+.nights .h{font-weight:800}
+.nights .h small{font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.nights .tag{font-size:11px;font-weight:800;color:var(--nap);margin-left:6px;letter-spacing:.05em}
+.nights button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;cursor:pointer;font-size:12px}
+.goal{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:12px}
+.goal input{width:64px;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:5px 8px}
+.badge{display:inline-block;background:rgba(242,166,90,.18);color:#F6C08A;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;margin-left:6px}
+.ghostbtn{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.empty{color:var(--muted);margin:0}
+dialog{border:1px solid var(--line);border-radius:20px;background:#171D3D;color:var(--ink);padding:0;width:min(420px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{margin:0;font-size:22px}
+.dlg label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.dlg input{border:1px solid var(--line);background:var(--field);border-radius:10px;padding:9px 11px;font-size:15px;color:var(--ink);color-scheme:dark}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:9px 0;cursor:pointer;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#141A38}
+.faces{display:flex;gap:6px}
+.faces button{flex:1;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:8px 0;cursor:pointer;font-size:20px}
+.faces button[aria-pressed="true"]{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:700}
+.btn.hot{background:var(--ink);color:#141A38}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#141A38;font-size:12px;font-weight:700;padding:6px 10px;border-radius:10px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s;z-index:3}
+.tip small{display:block;font-weight:500;color:#5C6285}
+#rings .arc{transition:opacity .2s}
+#rings.focus .arc{opacity:.28}
+#rings.focus .arc.on{opacity:1}
+@media (max-width:980px){.main{grid-template-columns:1fr}.center .b{font-size:clamp(26px,8vw,46px)}}
+</style>
+</head>
+<body>
+<div class="top"><a id="back" href="../../">← 30 days</a><h1>Rest</h1><span style="width:60px"></span></div>
+<div class="main">
+  <div>
+    <div class="ringbox" id="ringbox">
+      <svg id="rings" viewBox="0 0 800 800" role="img" aria-label="Each ring is one day, oldest in the middle and newest on the outside. The arcs show when you were asleep on a 24-hour clock, with midnight at the top."></svg>
+      <div class="center" aria-live="polite"><div class="l" id="cL">Last night</div><div class="b" id="cB">–</div><div class="s" id="cS"></div></div>
+      <div class="range" role="group" aria-label="How many days"><button type="button" data-r="14">14 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="60">60 days</button></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="key"><span><i style="background:var(--good)"></i>Slept enough</span><span><i style="background:var(--short)"></i>Short night</span><span><i style="background:var(--nap)"></i>Nap</span><span><i class="dot" style="background:var(--ache)"></i>Headache that day</span><span>Midnight at the top · newest day on the outside</span></div>
+  </div>
+  <div class="side">
+    <div class="panel now">
+      <h2><span id="nowL">Tonight</span><span class="badge" id="sampleBadge" hidden>Sample</span></h2>
+      <p class="big" id="nowBig">–</p>
+      <p class="sub" id="nowSub"></p>
+      <div class="actions"><button class="act" id="bedBtn" type="button">I’m going to bed</button><button class="act ghost" id="napBtn" type="button">Taking a nap</button><button class="act ghost" id="addBtn" type="button">Add sleep</button></div>
+      <div class="goal"><label for="goal">Goal</label><input id="goal" type="number" min="4" max="12" step=".5"> hours a night</div>
+    </div>
+    <div class="panel">
+      <h2>This week</h2>
+      <div class="stats">
+        <div class="stat"><b id="sAvg">–</b><span>average a night</span></div>
+        <div class="stat"><b id="sDebt">–</b><span>sleep owed</span></div>
+        <div class="stat"><b id="sBed">–</b><span>usual bedtime</span></div>
+        <div class="stat"><b id="sWake">–</b><span>usual wake up</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>What the rings say</h2>
+      <ul class="insights" id="insights"></ul>
+    </div>
+    <div class="panel">
+      <h2><span>Nights and naps</span><button type="button" id="addBtn2">+ Add</button></h2>
+      <ul class="nights" id="list"></ul>
+      <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="sampleBtn" type="button">Show a sample month</button><button class="ghostbtn" id="posterBtn" type="button">Save as poster</button></p>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"><form class="dlg" method="dialog">
+  <h3 id="dlgTitle">Add sleep</h3>
+  <div class="seg" id="fType" role="group" aria-label="Night or nap"><button type="button" data-k="night">Night</button><button type="button" data-k="nap">Nap</button></div>
+  <div class="two"><label><span id="fBedL">Went to bed</span><input type="datetime-local" id="fBed" required></label><label>Woke up<input type="datetime-local" id="fWake" required></label></div>
+  <div><span style="font-size:13px;color:var(--muted)">How did you sleep? (optional)</span><div class="faces" id="fQ"></div></div>
+  <div class="row"><button class="btn" type="button" id="fDel" style="margin-right:auto;color:#FF8A7A">Delete</button><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn hot" value="ok">Save</button></div>
+</form></dialog>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const FACES=['😫','😕','😐','🙂','😴'],HOUR=36e5,DAY=864e5;
+
+/* ---------- saved: the same data as Day 22, so nothing is lost ---------- */
+const SAVE='sleep-day22';
+let D={nights:[],goal:8,bedAt:null,napAt:null};
+try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&Array.isArray(s.nights))D=Object.assign(D,s)}catch(e){}
+let docRef=null,saveT=null;
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(D))}catch(e){}if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>docRef.set(D).catch(()=>{}),500)}}
+
+/* ---------- helpers ---------- */
+const hrs=n=>(new Date(n.wake)-new Date(n.bed))/HOUR;
+const hm=h=>{if(!isFinite(h))return'–';const m=Math.round(h*60);return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+const clock=d=>new Date(d).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const startOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const isNap=n=>n.type==='nap';
+const nightsOnly=()=>D.nights.filter(n=>!isNap(n)).sort((a,b)=>new Date(b.wake)-new Date(a.wake));
+const local=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// minutes past 6pm, so bedtimes around midnight average correctly
+const eveMin=d=>{const x=new Date(d);let m=x.getHours()*60+x.getMinutes()-18*60;if(m<0)m+=1440;return m};
+const fmtEve=m=>{let t=(m+18*60)%1440;const h=Math.floor(t/60),mm=Math.round(t%60);return((h%12)||12)+':'+String(mm).padStart(2,'0')+(h<12?' am':' pm')};
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)*(v-m))))};
+function headacheDays(){try{const s=JSON.parse(localStorage.getItem('brainmap-diary'));if(s&&Array.isArray(s.entries))return s.entries}catch(e){}return[]}
+
+/* ---------- the rings: one ring per day, sleep drawn on a 24-hour clock ---------- */
+let range=30,hoverDay=null;
+const C=400,R0=112,R1=346;
+const ang=d=>{const x=new Date(d);return(x.getHours()*60+x.getMinutes()+x.getSeconds()/60)/1440*360};
+const pt=(r,a)=>{const t=a*Math.PI/180;return[C+r*Math.sin(t),C-r*Math.cos(t)]};
+function arcPath(r,a1,a2){let span=a2-a1;if(span<=0)span+=360;if(span>=359.5)span=359.5;const[x1,y1]=pt(r,a1),[x2,y2]=pt(r,a1+span);
+  return`M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${span>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}`}
+function drawRings(animate){
+  const today=startOf(new Date()),N=range,step=(R1-R0)/N,sw=Math.max(2.2,step*.62);
+  const aches=headacheDays(),acheBy={};for(const e of aches)(acheBy[dayKey(e.at)]=acheBy[dayKey(e.at)]||[]).push(e);
+  let s='<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2A3270" stop-opacity=".55"/><stop offset="1" stop-color="#0C1024" stop-opacity="0"/></radialGradient></defs>';
+  s+=`<circle cx="${C}" cy="${C}" r="${R1+20}" fill="url(#glow)"/>`;
+  // clock face: hour ticks and labels
+  for(let h=0;h<24;h++){const a=h*15,[x1,y1]=pt(R1+8,a),[x2,y2]=pt(R1+(h%6?14:20),a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(255,255,255,${h%6?.18:.45})" stroke-width="${h%6?1:2}"/>`}
+  [['12 am',0],['6 am',90],['12 pm',180],['6 pm',270]].forEach(([t,a])=>{const[x,y]=pt(R1+36,a);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" font-weight="700" fill="#9097B8">${t}</text>`});
+  // faint guide for every day, and the day's sleep on top
+  const byDay={};for(const n of D.nights){const k=dayKey(n.wake);(byDay[k]=byDay[k]||[]).push(n)}
+  let order=0;
+  for(let i=0;i<N;i++){const day=new Date(+today-(N-1-i)*DAY),k=dayKey(day),r=R0+step*(i+.5);
+    s+=`<circle cx="${C}" cy="${C}" r="${r.toFixed(1)}" fill="none" stroke="rgba(255,255,255,${day.getDay()===1?.09:.035})" stroke-width="${(step*.62).toFixed(1)}" class="arc" data-day="${k}"/>`;
+    for(const n of (byDay[k]||[]).sort((a,b)=>new Date(a.bed)-new Date(b.bed))){const h=hrs(n),nap=isNap(n),col=nap?'var(--nap)':h>=D.goal?'var(--good)':'var(--short)';
+      const p=arcPath(r,ang(n.bed),ang(n.wake)),len=(Math.PI*2*r*Math.min(1,h/24)).toFixed(0);
+      s+=`<path class="arc" data-day="${k}" data-id="${n.id}" d="${p}" fill="none" stroke="${col}" stroke-width="${(nap?sw*.62:sw).toFixed(1)}" stroke-linecap="round" opacity="${n.q?(.55+n.q*.09).toFixed(2):'.92'}"${animate?` stroke-dasharray="${len} ${len}" stroke-dashoffset="${len}" style="--o:${order++}"`:''}/>`}
+    if(acheBy[k]){const e=acheBy[k][0],[x,y]=pt(r,ang(e.at));s+=`<circle class="arc" data-day="${k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(3,step*.42).toFixed(1)}" fill="var(--ache)" stroke="#0C1024" stroke-width="1.5"/>`}
+  }
+  // asleep right now: a live arc on today's ring, and the clock hand
+  const rT=R0+step*(N-.5);
+  if(D.bedAt||D.napAt){const st=D.bedAt||D.napAt;s+=`<path d="${arcPath(rT,ang(st),ang(new Date()))}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="${sw.toFixed(1)}" stroke-linecap="round" stroke-dasharray="2 5"/>`}
+  const[hx,hy]=pt(R1+4,ang(new Date())),[ix,iy]=pt(R0-10,ang(new Date()));
+  s+=`<line x1="${ix}" y1="${iy}" x2="${hx}" y2="${hy}" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><circle cx="${hx}" cy="${hy}" r="4" fill="#fff"/>`;
+  s+=`<circle cx="${C}" cy="${C}" r="${R0-14}" fill="#0F1430" stroke="rgba(255,255,255,.08)"/>`;
+  $('rings').innerHTML=s;
+  if(animate)$('rings').querySelectorAll('path[style]').forEach(p=>p.animate([{strokeDashoffset:p.getAttribute('stroke-dashoffset')},{strokeDashoffset:0}],{duration:700,delay:+getComputedStyle(p).getPropertyValue('--o')*22,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}));
+  center();
+}
+function center(){
+  if(hoverDay){const k=hoverDay,list=D.nights.filter(n=>dayKey(n.wake)===k),ni=list.filter(n=>!isNap(n)),tot=ni.reduce((t,n)=>t+hrs(n),0),np=list.filter(isNap).reduce((t,n)=>t+hrs(n),0);
+    const d=new Date(k+'T12:00');$('cL').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    $('cB').textContent=list.length?hm(tot):'–';$('cS').textContent=ni.length?clock(ni[0].bed)+' – '+clock(ni[ni.length-1].wake)+(np?' · +'+hm(np)+' nap':''):np?hm(np)+' of naps':'Nothing logged';return}
+  if(D.bedAt||D.napAt){$('cL').textContent=D.bedAt?'Asleep for':'Napping for';$('cB').textContent=hm((Date.now()-new Date(D.bedAt||D.napAt))/HOUR);$('cS').textContent='since '+clock(D.bedAt||D.napAt);return}
+  const N=nightsOnly(),wk=N.filter(n=>Date.now()-new Date(n.wake)<range*DAY);
+  $('cL').textContent=range+'-day average';$('cB').textContent=wk.length?hm(mean(wk.map(hrs))):'–';$('cS').textContent=wk.length?wk.length+' nights logged':'No nights yet';
+}
+// hovering a ring shows that day
+const rings=$('rings');
+function dayAt(e){const r=rings.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800-C,y=(e.clientY-r.top)/r.height*800-C,d=Math.hypot(x,y);
+  if(d<R0||d>R1)return null;const i=Math.floor((d-R0)/((R1-R0)/range));return dayKey(new Date(+startOf(new Date())-(range-1-i)*DAY))}
+rings.addEventListener('pointermove',e=>{const k=dayAt(e);if(k===hoverDay)return;hoverDay=k;rings.classList.toggle('focus',!!k);
+  rings.querySelectorAll('.arc').forEach(a=>a.classList.toggle('on',a.dataset.day===k));center()});
+rings.addEventListener('pointerleave',()=>{hoverDay=null;rings.classList.remove('focus');center()});
+document.querySelector('.range').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;range=+b.dataset.r;document.querySelectorAll('.range button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRings(true)};
+
+/* ---------- reading the pattern ---------- */
+function insights(){
+  const N=nightsOnly().filter(n=>Date.now()-new Date(n.wake)<range*DAY),out=[];
+  if(N.length<4){$('insights').innerHTML='<li>Log a few nights and the rings start to show your pattern: when you fall asleep, how regular it is, and what short nights lead to.</li>';return}
+  const beds=N.map(n=>eveMin(n.bed)),spread=sd(beds);
+  out.push(spread<35?`Your bedtime is <b>steady</b>, usually within ${Math.round(spread)} minutes of ${fmtEve(mean(beds))}. The arcs line up into clean rings.`
+    :`Your bedtime moves around by about <b>${Math.round(spread)} minutes</b> either side of ${fmtEve(mean(beds))}. That’s why the arcs zigzag instead of lining up.`);
+  const we=N.filter(n=>[0,6].includes(new Date(n.wake).getDay())),wd=N.filter(n=>![0,6].includes(new Date(n.wake).getDay()));
+  if(we.length>=2&&wd.length>=2){const diff=mean(we.map(hrs))-mean(wd.map(hrs));if(Math.abs(diff)>.33)out.push(`You sleep <b>${hm(Math.abs(diff))} ${diff>0?'more':'less'}</b> on weekends than on weekdays${diff>0?', paying back the week':''}.`)}
+  const short=N.filter(n=>hrs(n)<D.goal);out.push(`<b>${short.length} of ${N.length}</b> nights were shorter than your ${D.goal}-hour goal.`);
+  const aches=headacheDays();if(aches.length){const hk=new Set(aches.map(e=>dayKey(e.at)));const before=N.filter(n=>hk.has(dayKey(n.wake)));
+    if(before.length){const a=mean(before.map(hrs)),b=N.filter(n=>!hk.has(dayKey(n.wake)));const bb=b.length?mean(b.map(hrs)):NaN;
+      out.push(`<span></span>Before your <b>${before.length} headache day${before.length===1?'':'s'}</b> you slept ${hm(a)}${isFinite(bb)?`, compared with ${hm(bb)} on other nights`:''}. From your Brain map diary.`)}}
+  else out.push('Log headaches in the Brain map and they show up here as red dots, next to the night before.');
+  $('insights').innerHTML=out.map(t=>`<li${t.startsWith('<span></span>')?' class="ache"':''}>${t.replace('<span></span>','')}</li>`).join('');
+}
+
+/* ---------- panels ---------- */
+function render(animate){
+  $('napBtn').textContent=D.napAt?'Nap over':'Taking a nap';$('napBtn').hidden=!!D.bedAt;$('bedBtn').hidden=!!D.napAt;
+  const N=nightsOnly(),last=N[0];
+  if(D.bedAt){$('nowL').textContent='Asleep';$('nowBig').textContent=hm((Date.now()-new Date(D.bedAt))/HOUR);$('nowSub').textContent='Since '+clock(D.bedAt)+'. Tap “I’m awake” when you get up.';$('bedBtn').textContent='I’m awake'}
+  else if(D.napAt){$('nowL').textContent='Napping';$('nowBig').textContent=hm((Date.now()-new Date(D.napAt))/HOUR);$('nowSub').textContent='Since '+clock(D.napAt)+'.'}
+  else{$('bedBtn').textContent='I’m going to bed';
+    if(last){const h=hrs(last);$('nowL').textContent=new Date(last.wake).toDateString()===new Date().toDateString()?'Last night':'Last logged night';$('nowBig').textContent=hm(h);
+      $('nowSub').textContent=clock(last.bed)+' to '+clock(last.wake)+' · '+(h>=D.goal?'you hit your goal':hm(D.goal-h)+' short')}
+    else{$('nowL').textContent='Tonight';$('nowBig').textContent='–';$('nowSub').textContent='Tap “I’m going to bed” tonight, or add last night.'}}
+  const wk=N.filter(n=>Date.now()-new Date(n.wake)<7*DAY),napBack=D.nights.filter(n=>isNap(n)&&Date.now()-new Date(n.wake)<7*DAY).reduce((t,n)=>t+hrs(n),0);
+  $('sAvg').textContent=wk.length?hm(mean(wk.map(hrs))):'–';
+  const debt=Math.max(0,wk.reduce((s,n)=>s+Math.max(0,D.goal-hrs(n)),0)-napBack);$('sDebt').textContent=wk.length?(debt<.05?'None':hm(debt)):'–';
+  $('sBed').textContent=wk.length?fmtEve(mean(wk.map(n=>eveMin(n.bed)))):'–';
+  $('sWake').textContent=wk.length?(()=>{const m=mean(wk.map(n=>{const x=new Date(n.wake);return x.getHours()*60+x.getMinutes()}));const h=Math.floor(m/60),mm=Math.round(m%60);return((h%12)||12)+':'+String(mm).padStart(2,'0')+(h<12?' am':' pm')})():'–';
+  if(document.activeElement!==$('goal'))$('goal').value=D.goal;
+  const every=D.nights.slice().sort((a,b)=>new Date(b.wake)-new Date(a.wake)),hasSample=every.some(n=>n.sample);
+  $('sampleBadge').hidden=!hasSample;$('sampleBtn').textContent=hasSample?'Remove the sample':'Show a sample month';
+  $('list').innerHTML=every.length?every.map(n=>{const h=hrs(n),nap=isNap(n);return`<li><span class="d">${new Date(n.wake).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span><span class="h" style="color:${nap?'var(--nap)':h>=D.goal?'var(--good)':'var(--short)'}">${hm(h)}${nap?'<span class="tag">NAP</span>':''}${n.sample?'<span class="badge">Sample</span>':''}<small>${clock(n.bed)} – ${clock(n.wake)}${n.q?' '+FACES[n.q-1]:''}</small></span><button type="button" data-e="${esc(n.id)}">Edit</button></li>`}).join(''):'<li><span></span><p class="empty">Nothing logged yet.</p><span></span></li>';
+  drawRings(animate);insights();
+}
+
+/* ---------- logging (same as Day 22) ---------- */
+$('bedBtn').onclick=()=>{if(!D.bedAt){D.bedAt=new Date().toISOString();save();render();return}
+  const bed=D.bedAt,wake=new Date().toISOString();D.bedAt=null;if((new Date(wake)-new Date(bed))/HOUR>.25)D.nights.push({id:uid(),bed,wake,q:0});save();render(true)};
+$('napBtn').onclick=()=>{if(!D.napAt){D.napAt=new Date().toISOString();save();render();return}
+  const bed=D.napAt,wake=new Date().toISOString();D.napAt=null;if((new Date(wake)-new Date(bed))/HOUR>.05)D.nights.push({id:uid(),bed,wake,q:0,type:'nap'});save();render(true)};
+let editing=null,q=0,kind='night';
+function paintType(){document.querySelectorAll('#fType [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===kind));$('fBedL').textContent=kind==='nap'?'Fell asleep':'Went to bed'}
+$('fType').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;paintType();
+  if(!editing&&kind==='nap'){const w=new Date();w.setSeconds(0,0);$('fWake').value=local(w);$('fBed').value=local(new Date(w.getTime()-.5*HOUR))}};
+function paintFaces(){$('fQ').innerHTML=FACES.map((f,i)=>`<button type="button" data-q="${i+1}" aria-pressed="${q===i+1}" aria-label="${['Terrible','Not great','Okay','Good','Great'][i]}">${f}</button>`).join('')}
+$('fQ').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;q=q===+b.dataset.q?0:+b.dataset.q;paintFaces()};
+function openDlg(n){editing=n||null;kind=n&&isNap(n)?'nap':'night';$('dlgTitle').textContent=n?(kind==='nap'?'Edit nap':'Edit night'):'Add sleep';
+  if(n){$('fBed').value=local(n.bed);$('fWake').value=local(n.wake);q=n.q||0}
+  else{const w=new Date();w.setHours(8,0,0,0);$('fBed').value=local(new Date(w.getTime()-7.5*HOUR));$('fWake').value=local(w);q=0}
+  $('fDel').hidden=!n;paintFaces();paintType();$('dlg').showModal()}
+$('addBtn').onclick=()=>openDlg();$('addBtn2').onclick=()=>openDlg();
+$('list').onclick=e=>{const b=e.target.closest('[data-e]');if(b)openDlg(D.nights.find(n=>n.id===b.dataset.e))};
+$('fDel').onclick=()=>{D.nights=D.nights.filter(n=>n!==editing);save();$('dlg').close('cancel');render()};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
+  let bed=new Date($('fBed').value),wake=new Date($('fWake').value);if(wake<=bed)wake=new Date(wake.getTime()+24*HOUR);
+  const v={bed:bed.toISOString(),wake:wake.toISOString(),q,type:kind};if(editing)Object.assign(editing,v);else D.nights.push({id:uid(),...v});save();render(true)});
+$('goal').addEventListener('change',()=>{D.goal=Math.max(4,Math.min(12,+$('goal').value||8));save();render()});
+
+/* ---------- a sample month, clearly marked, for trying it out ---------- */
+function sampleMonth(){const out=[],today=startOf(new Date());
+  for(let i=30;i>=1;i--){const d=new Date(+today-i*DAY),wkend=[5,6].includes(d.getDay());if(Math.random()<.08)continue;
+    // bedtime as minutes after 11 pm: later on weekends, and drifting later in the busy last stretch
+    const bedM=(wkend?60+Math.random()*90:-20+Math.random()*80)+(i<10?40:0),bed=new Date(+d+(23*60+bedM)*60e3);
+    const len=(wkend?8.2+Math.random()*1.6:5.6+Math.random()*2.2)*HOUR,wake=new Date(+bed+len);
+    out.push({id:'s'+i,bed:bed.toISOString(),wake:wake.toISOString(),q:Math.ceil(Math.random()*5),sample:true});
+    if(Math.random()<.22){const nb=new Date(+wake);nb.setHours(14+Math.floor(Math.random()*3),Math.floor(Math.random()*50),0,0);out.push({id:'n'+i,bed:nb.toISOString(),wake:new Date(+nb+(.4+Math.random()*.8)*HOUR).toISOString(),q:0,type:'nap',sample:true})}}
+  return out}
+$('sampleBtn').onclick=()=>{if(D.nights.some(n=>n.sample))D.nights=D.nights.filter(n=>!n.sample);else D.nights=D.nights.concat(sampleMonth());save();render(true)};
+
+/* ---------- poster: the rings as an image to keep ---------- */
+$('posterBtn').onclick=async()=>{
+  const W=1600,Hh=2000,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+  const g=x.createRadialGradient(W*.4,Hh*.3,0,W*.5,Hh*.4,W);g.addColorStop(0,'#1B2250');g.addColorStop(1,'#0C1024');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  const svg=$('rings').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width',1400);svg.setAttribute('height',1400);
+  svg.querySelectorAll('[stroke^="var("],[fill^="var("]').forEach(el=>{for(const a of['stroke','fill']){const v=el.getAttribute(a);if(v&&v.startsWith('var('))el.setAttribute(a,getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim())}});
+  svg.querySelectorAll('path').forEach(p=>{p.removeAttribute('stroke-dasharray');p.removeAttribute('stroke-dashoffset');p.removeAttribute('style')});
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))});
+  x.drawImage(img,100,180,1400,1400);await document.fonts.ready;
+  x.fillStyle='#ECEEFA';x.font='italic 120px "Instrument Serif", Georgia, serif';x.fillText('Rest',110,160);
+  const N=nightsOnly().filter(n=>Date.now()-new Date(n.wake)<range*DAY);
+  x.font='600 34px Manrope, sans-serif';x.fillStyle='#9097B8';
+  x.fillText(`The last ${range} days, one ring each. Midnight at the top.`,110,1680);
+  x.fillText(N.length?`${N.length} nights · average ${hm(mean(N.map(hrs)))} · goal ${D.goal}h`:'',110,1735);
+  x.fillText(new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),110,1790);
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='rest-'+dayKey(new Date())+'.png';document.body.appendChild(a);a.click();a.remove()};
+
+render(true);setInterval(()=>{if(D.bedAt||D.napAt)render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+function connect(){
+  if(docRef||!(window.claude&&typeof window.claude.use==='function'))return false;
+  $('back').href='https://claude.ai/artifact/8XtxNzRVg4mMWQh9EwK3sc';
+  (async()=>{try{const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+    docRef=db.doc('data/users/'+id+'/sleep');const snap=await docRef.get();
+    if(snap.exists){const d=snap.data();if(d&&Array.isArray(d.nights)){D=Object.assign({goal:8,bedAt:null,napAt:null},d);try{localStorage.setItem(SAVE,JSON.stringify(D))}catch(e){}render(true)}}else if(D.nights.length)docRef.set(D).catch(()=>{})}catch(e){docRef=null}})();
+  return true;
+}
+if(!connect())window.addEventListener('load',()=>{if(!connect())setTimeout(connect,1500)});
+})();
+</script>
+</body>
+</html>
