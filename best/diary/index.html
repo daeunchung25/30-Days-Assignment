@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asked Again</title>
+<meta name="description" content="One question about yourself every day. Each one comes back six months later.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=Gowun+Batang:wght@400;700&family=Fraunces:opsz,wght@9..144,400&family=Gaegu:wght@400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#E4E8EE; --surface:#F6F7F9; --bubble:#FFFFFF; --ink:#161D29; --muted:#667083; --line:#D8DDE5;
+  --mine:#22314F; --mine-ink:#F1F4FA; --old:#ECEFF4; --accent:#D9861A; --accent-soft:#F7E5C6;
+  --frost:#4F86B6; --frost-soft:#DCE8F3; --leaf:#3D8A5B; --leaf-soft:#DCEEE2; --heavy:#8A6FA3; --scrim:rgba(14,19,28,.38);
+  --shadow:0 40px 80px -40px rgba(22,29,41,.45), 0 0 0 1px rgba(22,29,41,.06);
+  --f-q:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-ui:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#080B10; --surface:#10141B; --bubble:#1B212B; --ink:#E7EAF0; --muted:#8A93A3; --line:#262D39;
+  --mine:#3A5287; --mine-ink:#F3F6FC; --old:#161B23; --accent:#F0A83E; --accent-soft:#3A2B14;
+  --frost:#8DB5DA; --frost-soft:#1B2937; --leaf:#6FBF8A; --leaf-soft:#17291F; --heavy:#B39BCB; --scrim:rgba(0,0,0,.55);
+  --shadow:0 40px 80px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#080B10; --surface:#10141B; --bubble:#1B212B; --ink:#E7EAF0; --muted:#8A93A3; --line:#262D39;
+  --mine:#3A5287; --mine-ink:#F3F6FC; --old:#161B23; --accent:#F0A83E; --accent-soft:#3A2B14;
+  --frost:#8DB5DA; --frost-soft:#1B2937; --leaf:#6FBF8A; --leaf-soft:#17291F; --heavy:#B39BCB; --scrim:rgba(0,0,0,.55);
+  --shadow:0 40px 80px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45;
+  padding:28px 16px;min-height:100dvh}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+
+.stage{display:flex;justify-content:center;align-items:center;min-height:calc(100dvh - 56px)}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:min(392px,100%);height:min(820px,calc(100dvh - 56px));min-height:600px;
+  background:var(--surface);border-radius:44px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+/* on an actual phone, the app fills the screen */
+@media (max-width:500px){body{padding:0}.stage{min-height:100dvh}.phone{width:100%;height:100dvh;min-height:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.status{display:none}}
+.sitebar{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 0;font-size:12px;color:var(--muted)}
+.sitebar a{color:var(--muted);text-decoration:none}.sitebar a:hover{color:var(--ink)}
+.sitebar button{border:0;background:none;color:var(--muted);font-size:12px;padding:0}
+.setting .btn2{border:1px solid var(--line);background:var(--bubble);border-radius:999px;padding:7px 12px;font-weight:500;font-size:13px;white-space:nowrap}
+.setting input[type=time]{width:120px}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.status .pips i{display:block;width:16px;height:9px;border-radius:2px;border:1.5px solid currentColor;opacity:.8}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px 12px;border-bottom:1px solid transparent}
+.appbar.contact{border-bottom-color:var(--line)}
+.appbar h1{font-family:var(--f-q);font-weight:400;font-size:30px;line-height:1;margin:0;letter-spacing:-.01em}
+.appbar .sub{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.who-head{display:flex;align-items:center;gap:10px;min-width:0}
+.who-head .name{font-family:var(--f-q);font-size:24px;line-height:1}
+.back{display:flex;align-items:center;gap:4px;border:0;background:none;padding:6px 4px;margin-left:-6px;font-weight:500;color:var(--muted)}
+.back svg{width:18px;height:18px}
+
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--mine);display:grid;place-items:center;overflow:hidden}
+.av svg{width:100%;height:100%}
+.av.lg{width:42px;height:42px}
+.av.xl{width:64px;height:64px}
+
+.streak{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bubble);border-radius:999px;
+  padding:6px 12px 6px 9px;font-family:var(--f-mono);font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.streak svg{width:18px;height:18px;color:var(--accent)}
+.streak.cold svg{color:var(--muted)}
+.streak.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.18)}}
+
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 20px;display:flex;flex-direction:column}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.divider{align-self:center;font-family:var(--f-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:14px 0 6px;text-align:center}
+.row{display:flex}
+.row.out{justify-content:flex-end}
+.grp{display:flex;gap:8px;align-items:flex-end}
+.msgs{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;flex:1}
+.msgs .who{font-size:12px;font-weight:600;color:var(--muted);padding-left:4px}
+.bubble{max-width:84%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msgs .bubble{max-width:92%}
+.bubble.pip{background:var(--bubble);border-bottom-left-radius:6px;box-shadow:0 1px 0 var(--line)}
+.bubble.q{background:var(--bubble);border-bottom-left-radius:6px;font-family:var(--f-q);font-size:calc(15px * var(--q-scale,1));line-height:1.45;padding:11px 15px;
+  box-shadow:0 1px 0 var(--line)}
+.bubble.q.sm{font-size:calc(15px * var(--q-scale,1));padding:11px 15px}
+.bubble.lock{background:var(--accent-soft);box-shadow:none;display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.35}
+.bubble.lock svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--accent)}
+.bubble.mine{background:var(--mine);color:var(--mine-ink);border-bottom-right-radius:6px}
+.bubble.old{background:var(--old);border:1px dashed var(--line);border-bottom-right-radius:6px;color:var(--ink)}
+.meta{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:right;padding:0 4px}
+
+.reveal-head{display:flex;align-items:center;gap:10px;margin:14px 0 2px;font-family:var(--f-mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.reveal-head::before,.reveal-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.past{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.past .when{font-family:var(--f-mono);font-size:11px;color:var(--muted);padding-right:4px}
+.fade-in{animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+
+.typing{align-self:flex-start;display:flex;gap:4px;padding:14px 16px;margin-left:38px;background:var(--bubble);border-radius:20px;border-bottom-left-radius:6px;
+  animation:hideTyping 0s linear .9s forwards}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{opacity:.25}}
+@keyframes hideTyping{to{display:none;visibility:hidden;height:0;padding:0;margin:0}}
+.arrive{animation:fadeUp .4s ease both}
+
+.skip{align-self:flex-start;margin-left:38px;border:0;background:none;color:var(--muted);font-size:13px;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.mood{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bubble);border-radius:999px;padding:6px 12px;font-size:13px}
+.mood:hover{border-color:var(--muted)}
+.mood[aria-pressed="true"]{border-color:var(--ink);font-weight:500}
+.mdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+
+/* composer */
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)}
+.composer textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);background:var(--bubble);border-radius:20px;padding:10px 14px;
+  line-height:1.4;max-height:140px;outline:none}
+.composer textarea:focus{border-color:var(--mine)}
+.send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--mine);color:var(--mine-ink);display:grid;place-items:center;transition:opacity .2s}
+.send:disabled{opacity:.3;cursor:default}
+.send svg{width:18px;height:18px}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:6px 0 18px;background:var(--surface)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:500;color:var(--muted);padding:6px;position:relative}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab .dot{position:absolute;top:5px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+
+/* threads list */
+.chips{display:flex;gap:8px;margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.list{display:flex;flex-direction:column}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 4px}
+.item:hover{background:color-mix(in srgb,var(--bubble) 60%,transparent)}
+.item .qt{font-family:var(--f-q);font-size:20px;line-height:1.15;min-width:0}
+.item .count{align-self:start;font-family:var(--f-mono);font-size:12px;border-radius:999px;padding:3px 8px;background:var(--old);color:var(--muted)}
+.item .count.multi{background:var(--accent-soft);color:var(--ink)}
+.item .snip{grid-column:1/-1;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .when{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.03em}
+.item .when .due{color:var(--accent)}
+.trail{display:flex;gap:3px}
+.waiting{font-size:13px;color:var(--muted);text-align:center;padding:18px 0 4px}
+.kept{display:flex;flex-direction:column;gap:10px}
+.card{text-align:left;border:1px solid var(--line);background:var(--bubble);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.card .qt{font-family:var(--f-q);font-size:18px;line-height:1.15;color:var(--muted)}
+.card .a{white-space:pre-wrap}
+.card .d{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:40px 12px}
+
+/* thread view */
+.thread-q{font-family:var(--f-q);font-weight:400;font-size:30px;line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.thread-meta{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.03em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ameta{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding-right:4px}
+.ameta .mt{display:flex;align-items:center;gap:5px}
+.keep{display:flex;align-items:center;gap:4px;border:0;background:none;padding:3px 4px;color:var(--muted);font-size:12px}
+.keep svg{width:14px;height:14px}
+.keep[aria-pressed="true"]{color:var(--accent);font-weight:500}
+.keep[aria-pressed="true"] svg{fill:currentColor}
+.go-today{align-self:center;margin-top:16px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500}
+
+/* notification */
+.notif{position:absolute;left:10px;right:10px;top:10px;z-index:30;display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;
+  padding:12px 14px;border-radius:22px;background:color-mix(in srgb,var(--bubble) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.35),0 0 0 1px var(--line);transform:translateY(-140%);transition:transform .5s cubic-bezier(.2,.9,.3,1.1)}
+.notif.show{transform:none}
+.notif .av{width:38px;height:38px;border-radius:10px}
+.notif .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px}
+.notif .top b{font-weight:600;color:var(--ink)}
+.notif .body{font-family:var(--f-q);font-size:18px;line-height:1.2;margin-top:2px}
+.notif .txt{flex:1;min-width:0}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:150px;z-index:25;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--surface);font-size:14px;font-weight:500;
+  white-space:nowrap;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:18px;height:18px;color:var(--accent)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;max-height:88%;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 22px 30px;
+  transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+.big{display:flex;align-items:center;gap:12px}
+.big svg{width:44px;height:44px;color:var(--accent)}
+.big .n{font-family:var(--f-q);font-size:64px;line-height:.9}
+.big .l{font-size:14px;color:var(--muted);line-height:1.3}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px;margin:22px 0 8px}
+.d{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+.d span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line)}
+.d span svg{width:15px;height:15px}
+.d.done span{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.d.freeze span{background:var(--frost-soft);border-color:var(--frost);color:var(--frost)}
+.d.today span{border:2px dashed var(--accent)}
+.d.today.done span{border-style:solid}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:14px}
+.setting small{display:block;color:var(--muted);font-size:12.5px}
+.setting select,.setting input{border:1px solid var(--line);background:var(--bubble);border-radius:10px;padding:6px 8px}
+.flakes{display:flex;gap:6px;color:var(--frost)}
+.flakes svg{width:20px;height:20px}
+.flakes .used{opacity:.25}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="status"><span id="clock">9:00</span><span class="pips"><i></i></span></div>
+    <div class="sitebar"><a id="home" href="../../">← 30 days</a><button type="button" id="settingsLink">Streak &amp; settings</button></div>
+
+    <button class="notif" id="notif" type="button" aria-label="Open today's question">
+      <span class="av" id="notifAv"></span>
+      <span class="txt"><span class="top"><b>Asked Again</b><span id="notifTime">now</span></span>
+      <span class="body" id="notifBody"></span></span>
+    </button>
+
+    <header class="appbar" id="appbar"></header>
+    <main id="main"></main>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <textarea id="answer" rows="1" placeholder="Write back…" aria-label="Your answer"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Send answer" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </form>
+
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" id="tabToday" type="button" data-view="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/></svg>
+        Today<span class="dot" id="todayDot" hidden></span></button>
+      <button class="tab" id="tabThreads" type="button" data-view="threads">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+        Threads</button>
+    </nav>
+
+    <div class="toast" id="toast" role="status"></div>
+    <div class="scrim" id="scrim"></div>
+    <section class="sheet" id="sheet" aria-label="Streak and settings" aria-hidden="true"></section>
+  </div>
+</div>
+
+<script>
+(function(){
+const INTERVAL = 182; // days until a question comes back
+const KEY = 'asked-again-site';
+const Q = [
+  ['q1','What are two contradictory aspects of my personality?'],
+  ['q2','What am I secretly insecure about?'],
+  ['q3','What do I take for granted?'],
+  ['q4','What do I imagine my life looking like at 35?'],
+  ['q5','What do I think will be my biggest regret?'],
+  ['q6','What am I constantly searching for in life?'],
+  ['q7','When do I feel most like myself?'],
+  ['q8','What opinion do I hold that most people around me don’t?'],
+  ['q9','Who do I compare myself to most, and why?'],
+  ['q10','What am I avoiding right now?'],
+  ['q11','What would I do if I knew nobody would judge me?'],
+  ['q12','What does a good day honestly look like for me?'],
+  ['q13','What do I pretend not to care about?'],
+  ['q14','What am I proud of that I never mention?'],
+  ['q15','Which part of my routine would I protect at all costs?'],
+  ['q16','What belief have I grown out of?'],
+  ['q17','What do I need more of right now?'],
+  ['q18','What am I holding on to that I should let go of?'],
+  ['q19','Where do I feel most at home?'],
+  ['q20','What scares me about getting what I want?'],
+  ['q21','What did I dream about becoming as a kid?'],
+  ['q22','What does love look like to me right now?']
+].map(([id,text])=>({id,text}));
+const QT = Object.fromEntries(Q.map(q=>[q.id,q.text]));
+const MOODS = [['light','Light','var(--accent)'],['calm','Calm','var(--leaf)'],['unsure','Unsure','var(--frost)'],['heavy','Heavy','var(--heavy)']];
+const MOOD = Object.fromEntries(MOODS.map(m=>[m[0],m]));
+
+/* ---------- dates ---------- */
+const DAY = 86400000;
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d=parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const diff = (a,b) => Math.round((parse(b)-parse(a))/DAY);
+const fmt = (s,o) => parse(s).toLocaleDateString('en-US', o||{month:'short',day:'numeric',year:'numeric'});
+const longDate = s => fmt(s,{month:'long',day:'numeric',year:'numeric'});
+const REAL_TODAY = iso(new Date());
+const today = () => iso(new Date());
+function ago(n){
+  if(n<=0) return 'today'; if(n===1) return 'yesterday';
+  if(n<14) return n+' days ago'; if(n<60) return Math.round(n/7)+' weeks ago';
+  if(n<350) { const m=Math.round(n/30.4); return m+(m===1?' month ago':' months ago'); }
+  const y=Math.round(n/365); return y+(y===1?' year ago':' years ago');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- state ---------- */
+function seed(){
+  return { v:3, offset:0, reminder:'21:00', notify:false, freezesLeft:2, freezeMonth:REAL_TODAY.slice(0,7),
+    freezes:[], assigned:{}, skipped:{}, deferred:[], entries:[] };
+}
+let state;
+try { const raw = localStorage.getItem(KEY); const s = raw && JSON.parse(raw); if(s && s.v===3 && Array.isArray(s.entries)) state = s; } catch(e){}
+if(!state) state = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+const entriesFor = qid => state.entries.filter(e=>e.qid===qid).sort((a,b)=>a.date<b.date?-1:1);
+const lastDate = (qid, before) => { const d = state.entries.filter(e=>e.qid===qid && (!before || e.date<before)).map(e=>e.date).sort(); return d[d.length-1]; };
+const answeredToday = () => state.entries.some(e=>e.date===today());
+const findEntry = (qid,date) => state.entries.find(e=>e.qid===qid && e.date===date);
+const dPlus = () => { const first = state.entries.map(e=>e.date).sort()[0] || today(); return diff(first, today()) + 1; };
+
+function todaysQid(){
+  const t = today();
+  if(state.assigned[t]) return state.assigned[t];
+  const skipped = state.skipped[t]||[], ok = id => !skipped.includes(id);
+  let pick = state.deferred.find(ok);
+  if(!pick){
+    const due = Q.map(q=>({id:q.id,last:lastDate(q.id,t)})).filter(x=>x.last && diff(x.last,t)>=INTERVAL && ok(x.id))
+                 .sort((a,b)=>a.last<b.last?-1:1);
+    pick = due[0] && due[0].id;
+  }
+  if(!pick){ const fresh = Q.find(q=>!lastDate(q.id) && ok(q.id)); pick = fresh && fresh.id; }
+  if(!pick){ const old = Q.filter(q=>ok(q.id)).sort((a,b)=>(lastDate(a.id)||'')<(lastDate(b.id)||'')?-1:1)[0]; pick = old.id; }
+  state.assigned[t] = pick; state.deferred = state.deferred.filter(x=>x!==pick); save();
+  return pick;
+}
+
+function checkins(){ return new Set([...state.entries.map(e=>e.date), ...state.freezes]); }
+function streak(){
+  const s = checkins(); let d = today(); if(!s.has(d)) d = addDays(d,-1);
+  let n = 0; while(s.has(d)){ n++; d = addDays(d,-1); } return n;
+}
+function applyFreezes(){
+  const m = today().slice(0,7);
+  if(state.freezeMonth !== m){ state.freezeMonth = m; state.freezesLeft = 2; }
+  const s = checkins(); let d = addDays(today(),-1); if(s.has(d)) return 0;
+  const gap = [];
+  while(!s.has(d) && gap.length <= state.freezesLeft && gap.length < 60){ gap.push(d); d = addDays(d,-1); }
+  if(s.has(d) && gap.length && gap.length <= state.freezesLeft){
+    state.freezes.push(...gap); state.freezesLeft -= gap.length; save(); return gap.length;
+  }
+  return 0;
+}
+
+/* ---------- app mark: a loop that comes back around ---------- */
+const appIcon = () => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M28.6 23.5A9.5 9.5 0 1 1 27 13.2" stroke="var(--accent)" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M28.4 7.6v6.6h-6.6" stroke="var(--accent)" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/* ---------- ui ---------- */
+const $ = id => document.getElementById(id);
+const ICON = {
+  flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.2c.6 3.4 4.9 5.6 4.9 10.6a5.5 5.5 0 0 1-11 0c0-2.3 1.1-3.9 2.3-5.1.2 1.7 1 2.8 2.1 3.3-.2-3.8-.2-6.3 1.7-8.8z"/></svg>',
+  flake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  lockSm:'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  lockLg:'<svg viewBox="0 0 24 24" width="28" height="28" style="margin:0 auto 10px;color:var(--accent)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>'
+};
+let view = 'today', filter = 'all', introduced = null, justAnswered = false;
+
+function streakPill(){
+  const n = streak(), cold = !answeredToday();
+  return `<button class="streak${cold?' cold':''}" id="streakBtn" type="button" aria-label="${n} day streak. Open streak and settings">${ICON.flame}${n}</button>`;
+}
+const timeLabel = v => { const [h,m]=v.split(':').map(Number); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
+const group = (bubbles) => `<div class="grp"><span class="av">${appIcon()}</span><div class="msgs">${bubbles}</div></div>`;
+const anim = (on, i) => on ? ` arrive" style="animation-delay:${(.9+i*.7).toFixed(2)}s` : '';
+const THANKS = ['Thank you for telling me.','Got it. Saved.','Saved. That one took some thought.','Thanks for being honest with me.'];
+
+function render(){
+  $('clock').textContent = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ (AM|PM)/,'');
+  $('tabToday').setAttribute('aria-current', view==='today'?'page':'false');
+  $('tabThreads').setAttribute('aria-current', view!=='today'?'page':'false');
+  $('todayDot').hidden = answeredToday();
+  $('composer').hidden = !(view==='today' && !answeredToday());
+  $('appbar').classList.toggle('contact', view==='today');
+  if(view==='today') renderToday(today());
+  else if(view==='threads') renderThreads(today());
+  else renderThread(view.slice(7), today());
+  $('streakBtn').addEventListener('click', openSheet);
+}
+
+function renderToday(t){
+  const qid = todaysQid(), mine = findEntry(qid,t);
+  const past = entriesFor(qid).filter(e=>e.date<t);
+  $('appbar').innerHTML = `<div class="who-head"><span class="av lg">${appIcon()}</span><div><div class="name">Asked Again</div><div class="sub">D+${dPlus()} · ${fmt(t,{weekday:'short',month:'short',day:'numeric'})}</div></div></div>${streakPill()}`;
+  const first = introduced !== t && !mine; introduced = t;
+  let b = `<div class="bubble q${anim(first,0)}">${esc(QT[qid])}</div>`;
+  let h = `<div class="chat">`;
+  if(!state.entries.length && !mine) h += `<div class="divider">Welcome</div>`+group(`<div class="bubble pip">Hi. Every day I’ll ask you one question about yourself.</div><div class="bubble pip">About six months later, each question comes back. You won’t know it’s a repeat until you answer, and then you’ll see what you said before.</div>`);
+  h += `<div class="divider">${fmt(t,{weekday:'long'})} · ${fmt(t,{month:'long',day:'numeric'})}</div>`;
+  if(first) h += `<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  h += group(b);
+  if(!mine){
+    if(!(state.skipped[t]||[]).length) h += `<button class="skip${anim(first,1)}" id="skipBtn" type="button">Not ready for this one today</button>`;
+  } else {
+    const a = justAnswered ? ' fade-in' : '', del = i => justAnswered ? ` style="animation-delay:${.4+i*.35}s"` : '';
+    h += `<div class="row out${a}"><div class="bubble mine">${esc(mine.text)}</div></div><div class="meta">Answered · day ${streak()}</div>`;
+    let i = 1;
+    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${THANKS[parseInt(t.replace(/-/g,''),10)%THANKS.length]}${past.length?' You’ve answered this one before. Here’s what you said.':''}</div>`)}</div>`;
+    if(past.length){
+      h += `<div class="reveal-head${a}"${del(i++)}>What past you said</div>`;
+      past.slice().reverse().forEach(p=>{
+        h += `<div class="past${a}"${del(i++)}><span class="when">${fmt(p.date)} · ${ago(diff(p.date,t))}${p.mood?' · felt '+MOOD[p.mood][1].toLowerCase():''}</span><div class="bubble old">${esc(p.text)}</div></div>`;
+      });
+    }
+    const moodBtns = MOODS.map(m=>`<button class="mood" type="button" data-m="${m[0]}" aria-pressed="${mine.mood===m[0]}"><i class="mdot" style="background:${m[2]}"></i>${m[1]}</button>`).join('');
+    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">How did writing that feel?</div><div class="moods">${moodBtns}</div>`)}</div>`;
+    const back = past.length ? `I’ll ask this again on ${longDate(addDays(t,INTERVAL))}.` : `First time for this one. I’ll ask again on ${longDate(addDays(t,INTERVAL))}, and you’ll see today’s answer next to the new one.`;
+    if(mine.mood) h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${back} See you tomorrow at ${timeLabel(state.reminder)}.</div>`)}</div>`;
+  }
+  $('main').innerHTML = h + '</div>';
+  const sk = $('skipBtn'); if(sk) sk.addEventListener('click', ()=>skipToday(qid));
+  $('main').querySelectorAll('.mood').forEach(btn=>btn.addEventListener('click',()=>{
+    const first = !mine.mood; mine.mood = btn.dataset.m; save(); render();
+    if(first){ const last = $('main').lastElementChild.lastElementChild; if(last) last.classList.add('fade-in'); }
+  }));
+  justAnswered = false;
+  requestAnimationFrame(()=>{ $('main').scrollTop = $('main').scrollHeight; });
+}
+
+function renderThreads(t){
+  const answered = Q.filter(q=>lastDate(q.id)).map(q=>({q, list:entriesFor(q.id)}))
+                    .sort((a,b)=>a.list[a.list.length-1].date < b.list[b.list.length-1].date ? 1 : -1);
+  const multi = answered.filter(x=>x.list.length>1);
+  const kept = state.entries.filter(e=>e.kept).sort((a,b)=>a.date<b.date?1:-1);
+  $('appbar').innerHTML = `<div><h1>Threads</h1><div class="sub">${answered.length} questions · ${state.entries.length} answers</div></div>${streakPill()}`;
+  let h = `<div class="chips">
+    <button class="chip" type="button" data-f="all" aria-pressed="${filter==='all'}">All</button>
+    <button class="chip" type="button" data-f="multi" aria-pressed="${filter==='multi'}">Answered again · ${multi.length}</button>
+    <button class="chip" type="button" data-f="kept" aria-pressed="${filter==='kept'}">Kept · ${kept.length}</button></div>`;
+  if(filter==='kept'){
+    h += kept.length ? '<div class="kept">' + kept.map(e=>`<button class="card" type="button" data-q="${e.qid}"><span class="qt">${esc(QT[e.qid])}</span><span class="a">${esc(e.text)}</span><span class="d">${fmt(e.date).toUpperCase()} · ${ago(diff(e.date,t)).toUpperCase()}</span></button>`).join('') + '</div>'
+      : `<div class="empty">Nothing kept yet. Open a thread and tap <b>Keep</b> under an answer you want to find again.</div>`;
+  } else {
+    h += '<div class="list">';
+    const lockedQ = answeredToday() ? null : todaysQid();
+    (filter==='multi' ? multi : answered).forEach(({q,list})=>{
+      if(q.id===lockedQ){
+        h += `<button class="item" type="button" data-q="${q.id}"><span class="qt">${esc(q.text)}</span><span class="count">${ICON.lockSm}</span>
+          <span class="snip">Today’s question. Your past answers stay hidden until you answer it.</span><span class="when"><span class="due">ANSWER TO UNLOCK</span></span></button>`;
+        return;
+      }
+      const last = list[list.length-1], next = addDays(last.date,INTERVAL), left = diff(t,next);
+      const dueTxt = left<=0 ? '<span class="due">DUE NOW</span>' : 'BACK IN '+(left<60?left+' DAYS':Math.round(left/30.4)+' MONTHS');
+      const trail = list.map(e=>`<i class="mdot" style="background:${e.mood?MOOD[e.mood][2]:'var(--line)'}" title="${e.mood||'no mood'}"></i>`).join('');
+      h += `<button class="item" type="button" data-q="${q.id}"><span class="qt">${esc(q.text)}</span><span class="count${list.length>1?' multi':''}">×${list.length}</span>
+        <span class="snip">${esc(last.text)}</span><span class="when"><span class="trail">${trail}</span>LAST ${fmt(last.date,{month:'short',day:'numeric'}).toUpperCase()} · ${dueTxt}</span></button>`;
+    });
+    h += `</div><div class="waiting">${Q.length - answered.length} more questions haven't been asked yet.</div>`;
+  }
+  $('main').innerHTML = h;
+  $('main').scrollTop = 0;
+  $('main').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{ filter=b.dataset.f; render(); }));
+  $('main').querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{ view='thread:'+b.dataset.q; render(); }));
+}
+
+function renderThread(qid, t){
+  const list = entriesFor(qid), last = list[list.length-1];
+  $('appbar').innerHTML = `<button class="back" id="backBtn" type="button">${ICON.back}Threads</button>${streakPill()}`;
+  if(todaysQid()===qid && !answeredToday()){
+    $('main').innerHTML = `<h2 class="thread-q">${esc(QT[qid])}</h2><div class="empty">${ICON.lockLg}This is today’s question. Your past answers stay hidden until you write today’s, so they don’t shape it.</div><button class="go-today" id="goToday" type="button">Answer it now →</button>`;
+    $('main').dataset.v = view;
+    $('backBtn').addEventListener('click',()=>{ view='threads'; render(); });
+    $('goToday').addEventListener('click',()=>{ view='today'; render(); $('answer').focus(); });
+    return;
+  }
+  let h = `<h2 class="thread-q">${esc(QT[qid])}</h2><div class="thread-meta">ANSWERED ${list.length}× · NEXT ASK ${fmt(addDays(last.date,INTERVAL)).toUpperCase()}</div><div class="chat">`;
+  list.forEach(e=>{
+    const m = e.mood ? `<span class="mt"><i class="mdot" style="background:${MOOD[e.mood][2]}"></i>${MOOD[e.mood][1]}</span>` : '';
+    h += `<div class="divider">${fmt(e.date)} · ${ago(diff(e.date,t))}</div><div class="row in"><div class="bubble q sm">${esc(QT[qid])}</div></div>
+      <div class="row out"><div class="bubble mine">${esc(e.text)}</div></div>
+      <div class="ameta">${m}<button class="keep" type="button" data-d="${e.date}" aria-pressed="${!!e.kept}">${ICON.mark}${e.kept?'Kept':'Keep'}</button></div>`;
+  });
+  h += '</div>';
+  const keepScroll = $('main').scrollTop, same = $('main').dataset.v === view;
+  $('main').innerHTML = h; $('main').dataset.v = view;
+  $('backBtn').addEventListener('click',()=>{ view='threads'; render(); });
+  $('main').querySelectorAll('.keep').forEach(b=>b.addEventListener('click',()=>{
+    const e = findEntry(qid,b.dataset.d); e.kept = !e.kept; save(); render();
+    toast(e.kept ? `${ICON.mark}Kept` : 'Removed from Kept');
+  }));
+  requestAnimationFrame(()=>{ $('main').scrollTop = same ? keepScroll : $('main').scrollHeight; });
+}
+
+function skipToday(qid){
+  const t = today();
+  (state.skipped[t] = state.skipped[t]||[]).push(qid);
+  if(!state.deferred.includes(qid)) state.deferred.push(qid);
+  delete state.assigned[t]; introduced = null; save(); render();
+  toast(`Saved for tomorrow. Here's a different one.`);
+}
+
+/* composer */
+const ta = $('answer');
+ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight,140)+'px'; $('send').disabled = !ta.value.trim(); });
+ta.addEventListener('keydown',e=>{ if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ e.preventDefault(); $('composer').requestSubmit(); } });
+$('composer').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text = ta.value.trim(); if(!text || answeredToday()) return;
+  state.entries.push({qid:todaysQid(), date:today(), text, mood:null, kept:false}); save();
+  ta.value=''; ta.style.height='auto'; $('send').disabled = true;
+  justAnswered = true; render();
+  $('streakBtn').classList.add('bump');
+  toast(`${ICON.flame}${streak()} day streak`);
+});
+
+/* toast */
+let toastTimer;
+function toast(html){ const el=$('toast'); el.innerHTML=html; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
+
+/* in-app notification banner */
+let notifTimer;
+function showNotif(){
+  const n = $('notif');
+  $('notifAv').innerHTML = appIcon();
+  $('notifBody').textContent = answeredToday() ? 'You already answered today. See you tomorrow.' : QT[todaysQid()];
+  $('notifTime').textContent = timeLabel(state.reminder);
+  n.classList.add('show'); clearTimeout(notifTimer); notifTimer = setTimeout(()=>n.classList.remove('show'), 6000);
+}
+$('notif').addEventListener('click',()=>{ $('notif').classList.remove('show'); closeSheet(); view='today'; render(); if(!answeredToday()) setTimeout(()=>ta.focus(),300); });
+
+/* streak & settings sheet */
+function openSheet(){
+  const t = today(), entryDays = new Set(state.entries.map(e=>e.date)), freezeDays = new Set(state.freezes);
+  let days = '';
+  for(let i=13;i>=0;i--){
+    const d = addDays(t,-i), cls = entryDays.has(d)?'done':freezeDays.has(d)?'freeze':'';
+    days += `<div class="d ${cls}${i===0?' today':''}"><span>${cls==='done'?ICON.check:cls==='freeze'?ICON.flake:''}</span>${parse(d).toLocaleDateString('en-US',{weekday:'narrow'})}</div>`;
+  }
+  const flakes = [0,1].map(i=>`<span class="${i < state.freezesLeft ? '' : 'used'}">${ICON.flake}</span>`).join('');
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const notifLbl = perm==='granted'&&state.notify ? 'On' : perm==='denied' ? 'Blocked' : perm==='unsupported' ? 'Not supported' : 'Turn on';
+  const fontOpts = Object.keys(FONTS).map(k=>`<option value="${k}"${k===savedFont?' selected':''}>${FONT_NAMES[k]}</option>`).join('');
+  const n = streak();
+  $('sheet').innerHTML = `<div class="grab"></div>
+    <div class="big">${ICON.flame}<div class="n">${n}</div><div class="l">day streak<br>${answeredToday()?'Today is done.':'Answer today to make it '+(n+1)+'.'}</div></div>
+    <div class="days">${days}</div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Answered</span><span><i style="background:var(--frost)"></i>Freeze used</span><span><i style="border:1.5px dashed var(--accent)"></i>Today</span></div>
+    <div class="setting"><span>Streak freezes<small>A missed day uses one automatically. 2 per month.</small></span><span class="flakes" aria-label="${state.freezesLeft} of 2 left">${flakes}</span></div>
+    <div class="setting"><label for="remind">Reminder time<small>When to nudge you if you haven’t answered</small></label><input type="time" id="remind" value="${state.reminder}"></div>
+    <div class="setting"><span>Notifications<small>${perm==='denied'?'Allow them for this site in your browser settings.':'Arrive at your reminder time while this site is open in a tab.'}</small></span><button class="btn2" id="notifBtn" type="button">${notifLbl}</button></div>
+    <div class="setting"><span>Phone reminder<small>Adds a daily calendar alert, so your phone reminds you even when the site is closed.</small></span><button class="btn2" id="icsBtn" type="button">Add to calendar</button></div>
+    <div class="setting"><label for="fontSel">Question typeface<small>How the questions look</small></label><select id="fontSel">${fontOpts}</select></div>
+    <div class="setting"><span>Your answers<small>${state.entries.length} saved in this browser. Download them to keep a copy.</small></span><button class="btn2" id="exportBtn" type="button">Download</button></div>`;
+  $('remind').addEventListener('change',e=>{ state.reminder=e.target.value||'21:00'; save(); render(); });
+  $('notifBtn').addEventListener('click',async()=>{ if(!('Notification' in window)) return; const r = await Notification.requestPermission(); state.notify = r==='granted'; save(); openSheet();
+    if(r==='granted') try{ new Notification('Asked Again',{body:'Reminders are on. See you at '+timeLabel(state.reminder)+'.'}); }catch(e){} });
+  $('icsBtn').addEventListener('click', downloadIcs);
+  $('fontSel').addEventListener('change', e=>{ setFont(e.target.value); savedFont=e.target.value; render(); });
+  $('exportBtn').addEventListener('click', exportAnswers);
+  $('scrim').classList.add('show'); $('sheet').classList.add('show'); $('sheet').setAttribute('aria-hidden','false');
+}
+function closeSheet(){ $('scrim').classList.remove('show'); $('sheet').classList.remove('show'); $('sheet').setAttribute('aria-hidden','true'); }
+$('scrim').addEventListener('click', closeSheet);
+$('settingsLink').addEventListener('click', openSheet);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeSheet(); });
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ view=b.dataset.view; closeSheet(); render(); }));
+
+/* real reminders: a notification at your time while the site is open, plus a daily calendar alert */
+let lastNudge = null;
+let shownDay = today();
+function tick(){
+  const t = today(), now = new Date(), hm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(shownDay !== t){ shownDay = t; introduced = null; applyFreezes(); render(); }
+  if(answeredToday() || lastNudge === t || hm < state.reminder) return;
+  lastNudge = t; showNotif();
+  if(state.notify && 'Notification' in window && Notification.permission==='granted'){
+    try{ const n = new Notification('Asked Again',{body:QT[todaysQid()], tag:'asked-again-'+t}); n.onclick=()=>{ window.focus(); view='today'; render(); ta.focus(); }; }catch(e){}
+  }
+}
+setInterval(tick, 30000);
+setInterval(()=>{ $('clock').textContent = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ (AM|PM)/,''); }, 20000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
+
+function save_file(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function downloadIcs(){
+  const [h,m] = state.reminder.split(':'), d = today().replace(/-/g,'');
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Asked Again//EN','BEGIN:VEVENT','UID:asked-again-daily@30days','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+    'DTSTART:'+d+'T'+h+m+'00','DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Asked Again: today’s question','DESCRIPTION:'+location.href.split('#')[0],
+    'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Today’s question is waiting','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  save_file('asked-again-reminder.ics', ics, 'text/calendar');
+}
+function exportAnswers(){
+  const by = {}; state.entries.forEach(e=>(by[e.qid]=by[e.qid]||[]).push(e));
+  const txt = Q.filter(q=>by[q.id]).map(q=>q.text+'\n'+by[q.id].sort((a,b)=>a.date<b.date?-1:1).map(e=>'  '+e.date+(e.mood?' ('+e.mood+')':'')+': '+e.text).join('\n')).join('\n\n');
+  save_file('asked-again-answers.txt', txt || 'No answers yet.', 'text/plain');
+}
+
+/* question typeface */
+const FONT_NAMES = {bricolage:'Friendly sans',gowun:'Book serif',fraunces:'Warm serif',gaegu:'Handwritten'};
+const FONTS = {
+  bricolage:['"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif','1'],
+  gowun:['"Gowun Batang","Iowan Old Style",Georgia,serif','.92'],
+  fraunces:['"Fraunces","Iowan Old Style",Georgia,serif','.95'],
+  gaegu:['"Gaegu","Comic Sans MS",cursive','1.12']
+};
+function setFont(k){
+  const f = FONTS[k] || FONTS.bricolage;
+  document.documentElement.style.setProperty('--f-q', f[0]);
+  document.documentElement.style.setProperty('--q-scale', f[1]);
+  try { localStorage.setItem(KEY+'-font', k); } catch(e){}
+}
+let savedFont = 'bricolage'; try { savedFont = localStorage.getItem(KEY+'-font') || 'bricolage'; } catch(e){}
+if(!FONTS[savedFont]) savedFont = 'bricolage';
+setFont(savedFont);
+
+applyFreezes();
+render();
+tick();
+})();
+</script>
+</body>
+</html>
