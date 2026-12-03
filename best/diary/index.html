@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Asked Again</title>
 <meta name="description" content="One question about yourself every day. Each one comes back six months later.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500&family=Gowun+Batang:wght@400;700&family=Fraunces:opsz,wght@9..144,400&family=Gaegu:wght@400;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
+/* Layout: a phone-sized app on a cool desk, with a narrow notes column beside it that stacks below on small screens */
 :root{
   --ground:#E4E8EE; --surface:#F6F7F9; --bubble:#FFFFFF; --ink:#161D29; --muted:#667083; --line:#D8DDE5;
   --mine:#22314F; --mine-ink:#F1F4FA; --old:#ECEFF4; --accent:#D9861A; --accent-soft:#F7E5C6;
@@ -73,6 +75,18 @@ svg{display:block}
 .streak.cold svg{color:var(--muted)}
 .streak.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bump{40%{transform:scale(1.18)}}
+/* streak goes up: the pill jolts like a phone buzz, the number rolls, sparks fly */
+.streak.buzz{animation:buzz .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes buzz{0%{transform:none}12%{transform:translateX(-3px) rotate(-4deg) scale(1.08)}24%{transform:translateX(3px) rotate(4deg) scale(1.16)}36%{transform:translateX(-2px) rotate(-3deg) scale(1.2)}50%{transform:translateX(2px) rotate(2deg) scale(1.14)}70%{transform:scale(1.06)}100%{transform:none}}
+.streak.lit{border-color:var(--accent);background:var(--accent-soft);transition:background .6s,border-color .6s}
+.streak .roll{display:inline-grid;height:1.2em;overflow:hidden;line-height:1.2em;vertical-align:bottom}
+.streak .roll span{grid-area:1/1;transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.streak .roll .old{transform:translateY(0)}.streak .roll .new{transform:translateY(110%);opacity:0}
+.streak .roll.go .old{transform:translateY(-110%);opacity:0}.streak .roll.go .new{transform:none;opacity:1}
+.streak svg.flare{animation:flare .7s ease-out}
+@keyframes flare{30%{transform:scale(1.5) rotate(-8deg);filter:drop-shadow(0 0 6px var(--accent))}100%{transform:none}}
+.spark{position:absolute;z-index:35;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none}
+.ring{position:absolute;z-index:34;border:2px solid var(--accent);border-radius:999px;pointer-events:none}
 
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 20px;display:flex;flex-direction:column}
 .chat{display:flex;flex-direction:column;gap:8px;margin-top:auto}
@@ -143,7 +157,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px
 .item .qt{font-family:var(--f-q);font-size:20px;line-height:1.15;min-width:0}
 .item .count{align-self:start;font-family:var(--f-mono);font-size:12px;border-radius:999px;padding:3px 8px;background:var(--old);color:var(--muted)}
 .item .count.multi{background:var(--accent-soft);color:var(--ink)}
-.item .snip{grid-column:1/-1;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .snip{grid-column:1/-1;color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .item .when{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.03em}
 .item .when .due{color:var(--accent)}
 .trail{display:flex;gap:3px}
@@ -205,12 +219,37 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px
 .d.today.done span{border-style:solid}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:18px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.grow{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.grow .t{flex:1;min-width:0;font-size:14px}
+.grow small{display:block;color:var(--muted);font-size:12.5px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:3px}
 .setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line);font-size:14px}
 .setting small{display:block;color:var(--muted);font-size:12.5px}
 .setting select,.setting input{border:1px solid var(--line);background:var(--bubble);border-radius:10px;padding:6px 8px}
+.setting input{width:120px}
 .flakes{display:flex;gap:6px;color:var(--frost)}
 .flakes svg{width:20px;height:20px}
 .flakes .used{opacity:.25}
+
+/* ---------- notes column ---------- */
+.notes{width:300px;max-width:100%;padding-top:28px;display:flex;flex-direction:column;gap:18px}
+.notes h2{font-family:var(--f-q);font-weight:400;font-size:44px;line-height:1;margin:0;letter-spacing:-.01em}
+.notes h2 em{color:var(--accent)}
+.notes p{margin:0;color:var(--muted);max-width:60ch}
+.notes ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.notes ol li::marker{font-family:var(--f-mono);color:var(--accent);font-size:13px}
+.notes .label{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ctrls{display:flex;flex-direction:column;gap:8px}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);
+  border-radius:12px;padding:10px 14px;font-weight:500}
+.ctrl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.ctrl:hover{border-color:var(--muted)}
+.fontpick{display:flex;flex-direction:column;gap:6px}
+.fontpick select{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font-weight:500}
+.ctrl.danger.armed{border-color:#C0453A;color:#C0453A}
+.fine{font-size:12.5px;color:var(--muted)}
+
 
 /* sealed answers */
 .sealed{display:flex;gap:9px;align-items:flex-start;max-width:84%;padding:11px 15px;border-radius:20px;border-bottom-right-radius:6px;
@@ -293,6 +332,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px
     <div class="scrim" id="scrim"></div>
     <section class="sheet" id="sheet" aria-label="Streak and settings" aria-hidden="true"></section>
   </div>
+
 </div>
 
 <script>
@@ -347,6 +387,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'
 
 /* ---------- state ---------- */
 function seed(){
+  // a fresh journal: no sample answers, real dates
   return { v:3, offset:0, reminder:'21:00', notify:false, freezesLeft:2, freezeMonth:REAL_TODAY.slice(0,7),
     freezes:[], assigned:{}, skipped:{}, deferred:[], entries:[] };
 }
@@ -361,6 +402,7 @@ const answeredToday = () => state.entries.some(e=>e.date===today());
 const findEntry = (qid,date) => state.entries.find(e=>e.qid===qid && e.date===date);
 /* an answer stays sealed until the same question has been answered again */
 const isOpen = e => state.entries.some(x=>x.qid===e.qid && x.date>e.date);
+const opensOn = qid => { const l = lastDate(qid); return l ? addDays(l,INTERVAL) : null; };
 const dPlus = () => { const first = state.entries.map(e=>e.date).sort()[0] || today(); return diff(first, today()) + 1; };
 
 function todaysQid(){
@@ -420,6 +462,7 @@ function streakPill(){
 const timeLabel = v => { const [h,m]=v.split(':').map(Number); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
 const group = (bubbles) => `<div class="grp"><span class="av">${appIcon()}</span><div class="msgs">${bubbles}</div></div>`;
 const anim = (on, i) => on ? ` arrive" style="animation-delay:${(.9+i*.7).toFixed(2)}s` : '';
+const timesWord = n => n===1?'once':n===2?'twice':n+' times';
 const THANKS = ['Thank you for telling me.','Got it. Saved.','Saved. That one took some thought.','Thanks for being honest with me.'];
 
 function render(){
@@ -453,17 +496,14 @@ function renderToday(t){
     const a = justAnswered ? ' fade-in' : '', del = i => justAnswered ? ` style="animation-delay:${.4+i*.35}s"` : '';
     h += `<div class="row out${a}"><div class="bubble mine">${esc(mine.text)}</div></div><div class="meta">Answered · day ${streak()}</div>`;
     let i = 1;
-    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${THANKS[parseInt(t.replace(/-/g,''),10)%THANKS.length]}${past.length?' You’ve answered this one before. Here’s what you said.':''}</div>`)}</div>`;
     if(past.length){
       h += `<div class="reveal-head${a}"${del(i++)}>What past you said</div>`;
       past.slice().reverse().forEach(p=>{
         h += `<div class="past${a}"${del(i++)}><span class="when">${fmt(p.date)} · ${ago(diff(p.date,t))}${p.mood?' · felt '+MOOD[p.mood][1].toLowerCase():''}</span><div class="bubble old">${esc(p.text)}</div></div>`;
       });
     }
-    const moodBtns = MOODS.map(m=>`<button class="mood" type="button" data-m="${m[0]}" aria-pressed="${mine.mood===m[0]}"><i class="mdot" style="background:${m[2]}"></i>${m[1]}</button>`).join('');
-    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">How did writing that feel?</div><div class="moods">${moodBtns}</div>`)}</div>`;
     const back = past.length ? `I’ll ask this again on ${longDate(addDays(t,INTERVAL))}.` : `First time for this one. I’ll ask again on ${longDate(addDays(t,INTERVAL))}, and you’ll see today’s answer next to the new one.`;
-    if(mine.mood) h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${back} See you tomorrow at ${timeLabel(state.reminder)}.</div>`)}</div>`;
+    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${back} See you tomorrow at ${timeLabel(state.reminder)}.</div>`)}</div>`;
   }
   $('main').innerHTML = h + '</div>';
   const sk = $('skipBtn'); if(sk) sk.addEventListener('click', ()=>skipToday(qid));
@@ -547,8 +587,7 @@ function renderThread(qid, t){
   requestAnimationFrame(()=>{ $('main').scrollTop = same ? keepScroll : $('main').scrollHeight; });
 }
 
-/* ---------- calendar: a circle for every day you answered ---------- */
-let calMonth = null, calPick = null, justCircled = null;
+let calMonth = null, calPick = null;
 function longestStreak(){
   const days = [...checkins()].sort(); let best = 0, run = 0, prev = null;
   days.forEach(d=>{ run = (prev && diff(prev,d)===1) ? run+1 : 1; best = Math.max(best,run); prev = d; });
@@ -593,6 +632,7 @@ function calNote(d,t){
   if(d===t) return `Today<b>Answer today’s question to fill in this circle.</b>`;
   return `${fmt(d,{weekday:'long',month:'long',day:'numeric'})}<b>No answer that day.</b>`;
 }
+let justCircled = null;
 
 function skipToday(qid){
   const t = today();
@@ -609,18 +649,41 @@ ta.addEventListener('keydown',e=>{ if(e.key==='Enter' && (e.metaKey||e.ctrlKey))
 $('composer').addEventListener('submit',e=>{
   e.preventDefault();
   const text = ta.value.trim(); if(!text || answeredToday()) return;
+  const before = streak();
   state.entries.push({qid:todaysQid(), date:today(), text, mood:null, kept:false}); save();
   ta.value=''; ta.style.height='auto'; $('send').disabled = true;
   justAnswered = true; justCircled = today(); render();
-  $('streakBtn').classList.add('bump');
-  toast(`${ICON.flame}${streak()} day streak`);
+  celebrate(before, streak());
 });
+
+/* streak goes up: a little "buzz" you can see (and feel, on phones that vibrate) */
+function celebrate(before, after){
+  const pill = $('streakBtn'); if(!pill) return;
+  if(after > before){
+    pill.innerHTML = ICON.flame + `<span class="roll"><span class="old">${before}</span><span class="new">${after}</span></span>`;
+    pill.classList.add('buzz','lit'); const fl = pill.querySelector('svg'); fl.classList.add('flare');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>pill.querySelector('.roll').classList.add('go')));
+    try{ if(navigator.vibrate) navigator.vibrate([14,50,22]); }catch(e){}
+    const ph = $('phone').getBoundingClientRect(), r = pill.getBoundingClientRect(), cx = r.left - ph.left + r.width/2, cy = r.top - ph.top + r.height/2;
+    const ring = document.createElement('div'); ring.className='ring'; Object.assign(ring.style,{left:(cx-r.width/2)+'px',top:(cy-r.height/2)+'px',width:r.width+'px',height:r.height+'px'});
+    $('phone').appendChild(ring); ring.animate([{transform:'scale(1)',opacity:.9},{transform:'scale(1.9)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>ring.remove();
+    for(let k=0;k<12;k++){ const sp=document.createElement('div'); sp.className='spark'; const a=Math.PI*2*k/12+Math.random()*.4, d=30+Math.random()*26, sz=3+Math.random()*4;
+      Object.assign(sp.style,{left:(cx-sz/2)+'px',top:(cy-sz/2)+'px',width:sz+'px',height:sz+'px',background:k%3?'var(--accent)':'#F6C453'});
+      $('phone').appendChild(sp); sp.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:600+Math.random()*250,easing:'cubic-bezier(.15,.8,.3,1)'}).onfinish=()=>sp.remove(); }
+    pop();
+    setTimeout(()=>{ pill.classList.remove('buzz'); fl.classList.remove('flare'); }, 800);
+    toast(`${ICON.flame}${after} day streak`);
+  } else { pill.classList.add('bump'); toast(`${ICON.flame}${after} day streak`); }
+}
+let actx=null;
+function pop(){ try{ actx=actx||new(window.AudioContext||window.webkitAudioContext)(); const t=actx.currentTime;
+  [523,784].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+k*.09);g.gain.exponentialRampToValueAtTime(.08,t+k*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+k*.09+.18);o.connect(g);g.connect(actx.destination);o.start(t+k*.09);o.stop(t+k*.09+.2)}); }catch(e){} }
 
 /* toast */
 let toastTimer;
 function toast(html){ const el=$('toast'); el.innerHTML=html; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
 
-/* in-app notification banner */
+/* notification */
 let notifTimer;
 function showNotif(){
   const n = $('notif');
@@ -631,7 +694,7 @@ function showNotif(){
 }
 $('notif').addEventListener('click',()=>{ $('notif').classList.remove('show'); closeSheet(); view='today'; render(); if(!answeredToday()) setTimeout(()=>ta.focus(),300); });
 
-/* streak & settings sheet */
+/* sheet */
 function openSheet(){
   const t = today(), entryDays = new Set(state.entries.map(e=>e.date)), freezeDays = new Set(state.freezes);
   let days = '';
@@ -674,7 +737,6 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ vi
 
 /* real reminders: a notification at your time while the site is open, plus a daily calendar alert */
 let lastNudge = null;
-let shownDay = today();
 function tick(){
   const t = today(), now = new Date(), hm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   if(shownDay !== t){ shownDay = t; introduced = null; applyFreezes(); render(); }
@@ -684,10 +746,10 @@ function tick(){
     try{ const n = new Notification('Asked Again',{body:QT[todaysQid()], tag:'asked-again-'+t}); n.onclick=()=>{ window.focus(); view='today'; render(); ta.focus(); }; }catch(e){}
   }
 }
+let shownDay = today();
 setInterval(tick, 30000);
 setInterval(()=>{ $('clock').textContent = new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ (AM|PM)/,''); }, 20000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
-
 function save_file(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
 function downloadIcs(){
   const [h,m] = state.reminder.split(':'), d = today().replace(/-/g,'');
