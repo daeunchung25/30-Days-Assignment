@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ink, refined | 30 days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+body{margin:0;height:100%;overflow:hidden;background:#F4F6F5;font-family:"Inter",system-ui,-apple-system,sans-serif;color:#1C2422}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.ui{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;padding:0 18px;gap:10px;flex-wrap:wrap;pointer-events:none;z-index:3}
+.ui>*{pointer-events:auto}
+.ui a{color:#1C2422;opacity:.55;font-size:13px;text-decoration:none}
+.ui a:hover{opacity:1}
+.title{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:30px;opacity:.9}
+.panel{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(0,0,0,.06);border-radius:22px;padding:10px 14px;box-shadow:0 18px 40px -26px rgba(0,30,40,.5);max-width:calc(100vw - 24px)}
+.inks{display:flex;gap:7px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid #1C2422;outline-offset:2px}
+.sl{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.sl input{width:120px;accent-color:#1C2422}
+.sep{width:1px;height:30px;background:rgba(0,0,0,.1)}
+.btn{border:0;background:rgba(0,0,0,.06);border-radius:999px;padding:8px 13px;font:600 13px "Inter",sans-serif;cursor:pointer;color:#1C2422}
+.btn[aria-pressed="true"]{background:#1C2422;color:#fff}
+.shoot{width:46px;height:46px;border-radius:50%;border:3px solid #1C2422;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.shoot::after{content:"";width:30px;height:30px;border-radius:50%;background:#E5484D;transition:transform .12s}
+.shoot:active::after{transform:scale(.8)}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.strip{position:fixed;right:14px;top:calc(64px + env(safe-area-inset-top,0px));z-index:3;display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 200px);overflow-y:auto;padding:4px}
+.strip button{border:0;padding:4px 4px 14px;background:#fff;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);cursor:pointer;width:84px;transform:rotate(var(--r));transition:transform .2s}
+.strip button:hover{transform:rotate(0) scale(1.04)}
+.strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.strip .lbl{font-size:10px;opacity:.6;text-align:center;margin:-2px 0 2px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.view{position:fixed;inset:0;z-index:6;background:rgba(10,14,14,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.view .pol{background:#fff;padding:14px 14px 46px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);max-width:min(90vw,980px);position:relative}
+.view img{display:block;max-width:100%;max-height:68vh}
+.view .cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:"Instrument Serif",serif;font-style:italic;font-size:20px;color:#333}
+.view .row{display:flex;gap:8px}
+.view .btn{background:#fff}
+.view p{color:#fff;opacity:.7;font-size:13px;margin:0}
+.hint{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;opacity:.5;pointer-events:none;z-index:2}
+@media (max-width:640px){.sep{display:none}.sl input{width:90px}.strip{top:auto;bottom:calc(150px + env(safe-area-inset-bottom,0px));flex-direction:row;max-width:calc(100vw - 28px);overflow-x:auto}.strip button{width:64px}}
+</style>
+</head>
+<body>
+<canvas id="cv" role="img" aria-label="A glass of water. Drag to drop ink that blooms and swirls. Capture the scene with the red shutter button."></canvas>
+<div class="flash" id="flash"></div>
+<div class="ui"><a id="back" href="../../">30 days · Refined</a><span class="title">Ink</span><span style="width:80px"></span></div>
+<div class="strip" id="strip" aria-label="Captured scenes"></div>
+<p class="hint" id="hint">Drag to drop ink. Press the red button (or C) to capture the scene.</p>
+<div class="panel">
+  <div class="inks" id="inks" role="group" aria-label="Ink color"></div>
+  <span class="sep"></span>
+  <label class="sl">Ink amount<input type="range" id="amount" min="1" max="100" value="45"></label>
+  <label class="sl">Spread<input type="range" id="spread" min="1" max="100" value="50"></label>
+  <label class="sl">Current<input type="range" id="flow" min="0" max="100" value="40"></label>
+  <span class="sep"></span>
+  <button class="btn" id="pause" type="button" aria-pressed="false">Freeze</button>
+  <button class="btn" id="clear" type="button">Clear</button>
+  <button class="shoot" id="shoot" type="button" aria-label="Capture this scene" title="Capture (C)"></button>
+</div>
+<div class="view" id="view" hidden role="dialog" aria-label="Captured scene">
+  <div class="pol"><img id="viewImg" alt="A captured ink scene"><div class="cap" id="viewCap"></div></div>
+  <div class="row"><a class="btn" id="dl" download="ink.png">Save image</a><button class="btn" id="del" type="button">Delete</button><button class="btn" id="close" type="button">Close</button></div>
+  <p>Saved captures stay here on this device.</p>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const INKS=[
+  {name:'Mixed',cols:null},
+  {name:'Indigo',cols:[[38,52,140]]},
+  {name:'Magenta',cols:[[200,30,110]]},
+  {name:'Teal',cols:[[0,128,128]]},
+  {name:'Saffron',cols:[[240,150,20]]},
+  {name:'Black',cols:[[20,20,24]]}
+];
+const MIXED=[[38,52,140],[200,30,110],[0,128,128],[240,150,20],[120,40,160],[230,70,50]];
+let ink=0,paused=false;
+const cv=$('cv'),ctx=cv.getContext('2d');
+const water=document.createElement('canvas'),wx=water.getContext('2d');
+let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  for(const c of[cv,water]){c.width=W*dpr;c.height=H*dpr}ctx.setTransform(dpr,0,0,dpr,0,0);wx.setTransform(dpr,0,0,dpr,0,0);
+  wx.fillStyle='#FFFFFF';wx.fillRect(0,0,W,H)}
+addEventListener('resize',size);size();
+const val=id=>+$(id).value/100;
+
+/* ---------- a swirling current (curl of a noise field) ---------- */
+function hash(x,y){let h=x*374761393+y*668265263;h=(h^(h>>>13))*1274126177;return((h^(h>>>16))>>>0)/4294967295}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function field(x,y,t){return vn(x*.004+t,y*.004)+.5*vn(x*.009-t*.7,y*.009+t*.4)}
+function curl(x,y,t){const e=2,a=field(x,y+e,t)-field(x,y-e,t),b=field(x+e,y,t)-field(x-e,y,t);return[a/(2*e)*320,-b/(2*e)*320]}
+
+/* ---------- ink: “Ink amount” sets how much falls per drop, “Spread” how far and wide each cloud blooms ---------- */
+let P=[];const MAX=3600;
+function drop(x,y,vx,vy,n){
+  const amt=.2+val('amount')*1.8,sp=val('spread');n=Math.round(n*amt);
+  const set=INKS[ink].cols||MIXED,base=INKS[ink].cols?set[0]:set[Math.floor(Math.random()*set.length)];
+  for(let i=0;i<n;i++){if(P.length>MAX)P.shift();const a=Math.random()*Math.PI*2,s=Math.random()*(1+sp*3);
+    const col=base.map(v=>Math.max(0,Math.min(255,v+(Math.random()-.5)*40)));
+    P.push({x:x+Math.cos(a)*s*3,y:y+Math.sin(a)*s*3,vx:vx*.5+Math.cos(a)*s,vy:vy*.5+Math.sin(a)*s+.3,r:1.5+Math.random()*2.5,
+      cap:(6+Math.random()*16)*(.5+sp*1.6),grow:.03+sp*.08,life:0,max:(420+Math.random()*480)*(.7+sp*.8),dens:.05+amt*.02,col})}
+}
+let t=0,fadeT=0;
+function step(){
+  if(paused)return;
+  t+=.0016;const flow=val('flow')*1.6;
+  wx.globalCompositeOperation='source-over';if((fadeT=(fadeT+1)%7)===0){wx.fillStyle='rgba(255,255,255,.03)';wx.fillRect(0,0,W,H);
+    wx.globalCompositeOperation='lighter';wx.fillStyle='rgb(1,1,1)';wx.fillRect(0,0,W,H)}
+  wx.globalCompositeOperation='multiply';
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life++;
+    const[cx,cy]=curl(p.x,p.y,t);p.vx=p.vx*.95+cx*.04*flow;p.vy=p.vy*.95+cy*.04*flow+.01;
+    p.x+=p.vx;p.y+=p.vy;p.r=Math.min(p.cap,p.r+p.grow+p.r*.004);
+    const k=p.life/p.max,a=(1-k)*(1-k)*p.dens;
+    if(a>.002){const g=wx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba('+p.col.join(',')+','+a+')');g.addColorStop(1,'rgba('+p.col.join(',')+',0)');wx.fillStyle=g;wx.beginPath();wx.arc(p.x,p.y,p.r,0,Math.PI*2);wx.fill()}
+    if(p.life>p.max||p.y>H+60)P.splice(i,1)}
+  wx.globalCompositeOperation='source-over';
+}
+function glass(c,w,h){
+  c.globalCompositeOperation='multiply';c.fillStyle='#F2F5F4';c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over';
+  const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(0,30,40,.07)');g.addColorStop(.12,'rgba(255,255,255,0)');g.addColorStop(.88,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,30,40,.07)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const l=c.createLinearGradient(0,0,0,h);l.addColorStop(0,'rgba(255,255,255,.35)');l.addColorStop(.25,'rgba(255,255,255,0)');c.fillStyle=l;c.fillRect(0,0,w,h);
+  c.fillStyle='rgba(255,255,255,.18)';c.fillRect(w*.08,0,w*.015,h);
+}
+function draw(){ctx.drawImage(water,0,0,W,H);glass(ctx,W,H)}
+(function loop(){requestAnimationFrame(loop);step();step();draw()})();
+
+/* ---------- input ---------- */
+let down=false,last=null;
+cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);last={x:e.clientX,y:e.clientY};drop(e.clientX,e.clientY,0,0,90);$('hint').style.opacity=0});
+cv.addEventListener('pointermove',e=>{if(!down)return;const vx=e.clientX-last.x,vy=e.clientY-last.y;
+  drop(e.clientX,e.clientY,vx,vy,Math.min(40,8+Math.hypot(vx,vy)*1.2));
+  for(const p of P){const dx=p.x-e.clientX,dy=p.y-e.clientY,d2=dx*dx+dy*dy;if(d2<9000){const f=(1-d2/9000)*.25;p.vx+=vx*f;p.vy+=vy*f}}
+  last={x:e.clientX,y:e.clientY}});
+const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('inks').innerHTML=INKS.map((k,i)=>'<button class="sw" type="button" data-i="'+i+'" aria-label="'+k.name+'" title="'+k.name+'" aria-pressed="'+(i===0)+'" style="background:'+(k.cols?'rgb('+k.cols[0].join(',')+')':'conic-gradient('+MIXED.map(c=>'rgb('+c.join(',')+')').join(',')+')')+'"></button>').join('');
+$('inks').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ink=+b.dataset.i;document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('clear').onclick=()=>{P=[];wx.fillStyle='#FFFFFF';wx.fillRect(0,0,W,H)};
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Frozen':'Freeze'};
+
+/* ---------- capture: a snapshot of the water, kept as a little print on the side ---------- */
+const SAVE='ink-refined-shots';let shots=[];try{shots=JSON.parse(localStorage.getItem(SAVE))||[]}catch(e){}
+const store=()=>{for(;;){try{localStorage.setItem(SAVE,JSON.stringify(shots));return}catch(e){if(!shots.length)return;shots.pop()}}};
+function capture(){
+  const c=document.createElement('canvas'),S=Math.min(1,1600/W);c.width=Math.round(W*S);c.height=Math.round(H*S);const x=c.getContext('2d');
+  x.drawImage(water,0,0,c.width,c.height);x.setTransform(S,0,0,S,0,0);glass(x,W,H);
+  const url=c.toDataURL('image/jpeg',.86),n=(shots[0]?shots[0].n:0)+1;
+  shots.unshift({n,url,at:Date.now()});if(shots.length>12)shots.length=12;store();strip();
+  $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');shutter();
+}
+function strip(){$('strip').innerHTML=shots.map((s,i)=>'<button type="button" data-s="'+i+'" style="--r:'+((s.n%3-1)*2.4)+'deg" aria-label="Capture '+s.n+'"><img src="'+s.url+'" alt=""><div class="lbl">No. '+s.n+'</div></button>').join('')}
+let open=-1;
+$('strip').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;open=+b.dataset.s;const s=shots[open];
+  $('viewImg').src=s.url;$('dl').href=s.url;$('dl').download='ink-'+s.n+'.jpg';
+  $('viewCap').textContent='Ink no. '+s.n+' · '+new Date(s.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+new Date(s.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});$('view').hidden=false};
+$('close').onclick=()=>$('view').hidden=true;$('view').onclick=e=>{if(e.target===$('view'))$('view').hidden=true};
+$('del').onclick=()=>{if(open<0)return;shots.splice(open,1);store();strip();$('view').hidden=true};
+$('shoot').onclick=capture;
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='c'||e.key==='C')capture();if(e.key===' '){e.preventDefault();$('pause').click()}if(e.key==='Escape')$('view').hidden=true});
+let ac=null;function shutter(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.08,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start(t)}catch(e){}}
+
+strip();
+setTimeout(()=>{drop(W*.42,H*.3,1,2,140);ink=2;drop(W*.58,H*.36,-1,2,120);ink=0},300);
+})();
+</script>
+</body>
+</html>

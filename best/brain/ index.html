@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brain map, refined | 30 days</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EFEBE4;--paper:#FFFFFF;--ink:#1D1B19;--muted:#7D766C;--line:#DDD6CB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+body{margin:0;background:radial-gradient(ellipse at 40% 35%,#F8F5EF,var(--bg) 70%);min-height:100vh;color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;gap:10px}
+.top a{color:var(--muted);font-size:13px;text-decoration:none}
+.top h1{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;font-size:30px;margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;padding:0 20px 24px;min-height:calc(100vh - 70px)}
+.stage{position:relative;min-height:520px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{cursor:grab;touch-action:none}#gl.drag{cursor:grabbing}
+#fx{pointer-events:none}
+.views{position:absolute;left:0;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.views button{border:1px solid var(--line);background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.views button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.tag{position:absolute;pointer-events:none;transform:translate(-50%,-140%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.panel{align-self:start;position:sticky;top:14px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 50px -36px rgba(40,25,10,.4)}
+.panel .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.panel h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:40px;line-height:1;margin:6px 0 8px}
+.panel .sub{color:var(--muted);margin:0 0 16px;font-size:15px;line-height:1.45}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+ul.why{margin:0;padding-left:18px;line-height:1.6}
+.help{margin:0;font-size:16px;line-height:1.5}
+.kind{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.care{font-size:12px;color:var(--muted);margin-top:20px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+.care b{color:var(--ink)}
+@media (max-width:900px){.main{grid-template-columns:1fr}.stage{min-height:62vh}.panel{position:static}}
+</style>
+</head>
+<body>
+<div class="top"><a id="back" href="../../">30 days · Refined</a><h1>Brain map</h1><span style="width:60px"></span></div>
+<div class="main">
+  <div class="stage" id="stage">
+    <canvas id="gl" role="img" aria-label="A 3D brain. Drag to turn it. Tap a part to see why it might hurt there."></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="loading" id="loading">growing a brain…</div>
+    <div class="views" id="views" role="group" aria-label="Turn to"><button type="button" data-v="front">Front</button><button type="button" data-v="top">Top</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button><button type="button" data-v="back">Back</button><button type="button" data-v="spin" aria-pressed="true">Spin</button></div>
+  </div>
+  <aside class="panel" aria-live="polite">
+    <p class="eyebrow" id="eyebrow">Where does it hurt?</p>
+    <h2 id="name">Pick a part</h2>
+    <p class="sub" id="sub">Drag to turn the brain, then tap where your head hurts. Front is where your forehead is.</p>
+    <div class="parts" id="parts" role="group" aria-label="Parts"></div>
+    <div id="detail" hidden>
+      <h3>How does it feel?</h3>
+      <div class="parts" id="feel" role="group" aria-label="How it feels"></div>
+      <p class="kind" id="kind"></p>
+      <h3>Why it might hurt here</h3>
+      <ul class="why" id="why"></ul>
+      <h3>Might help</h3>
+      <p class="help" id="help"></p>
+    </div>
+    <p class="care"><b>Get help right away</b> if this is the worst headache of your life, it came on suddenly like a thunderclap, or it comes with a fever and stiff neck, confusion, weakness or numbness, or trouble speaking or seeing, or after hitting your head. These are common reasons, not a diagnosis.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const PARTS={
+  frontL:{name:'Front left',sub:'The left side of your forehead. In the brain, the left frontal lobe.',reasons:['Eye strain from screens or reading','A stuffy sinus on that side','Frowning or squinting a lot','A migraine starting on one side','Not drinking enough water'],help:'Drink water, take a screen break, and put a cool or warm cloth on your forehead.'},
+  frontR:{name:'Front right',sub:'The right side of your forehead. In the brain, the right frontal lobe.',reasons:['Eye strain from screens or reading','A stuffy sinus on that side','Frowning or squinting a lot','A migraine starting on one side','Not drinking enough water'],help:'Drink water, take a screen break, and put a cool or warm cloth on your forehead.'},
+  top:{name:'Top',sub:'The crown of your head. In the brain, the parietal lobes.',reasons:['Stress or not enough sleep','Hunching over a laptop or phone','Skipping meals','Too much screen time'],help:'Eat something, rest, and sit up straight with your screen at eye level.'},
+  left:{name:'Left side',sub:'Your left temple and above your left ear. In the brain, the left temporal lobe.',reasons:['Clenching your jaw or grinding your teeth','A migraine, which often stays on one side','Glasses or headphones pressing','Eye strain'],help:'Unclench your jaw, take headphones off for a while, and rub your temple in small circles.'},
+  right:{name:'Right side',sub:'Your right temple and above your right ear. In the brain, the right temporal lobe.',reasons:['Clenching your jaw or grinding your teeth','A migraine, which often stays on one side','Glasses or headphones pressing','Eye strain'],help:'Unclench your jaw, take headphones off for a while, and rub your temple in small circles.'},
+  backL:{name:'Back left',sub:'The back of your head on the left, above your neck. In the brain, the left occipital lobe.',reasons:['A stiff neck on that side, from sleeping on it','Carrying a bag on your left shoulder','Looking down at your phone for a long time','A tight ponytail pulling on your scalp'],help:'Stretch your neck and shoulders, switch bag shoulders, and put something warm on the back of your neck.'},
+  backR:{name:'Back right',sub:'The back of your head on the right, above your neck. In the brain, the right occipital lobe.',reasons:['A stiff neck on that side, from sleeping on it','Carrying a bag on your right shoulder','Looking down at your phone for a long time','A tight ponytail pulling on your scalp'],help:'Stretch your neck and shoulders, switch bag shoulders, and put something warm on the back of your neck.'}
+};
+const ORDER=['frontL','frontR','top','left','right','backL','backR'];
+const FEELS={
+  throbbing:{name:'Throbbing',col:[226,57,43],glyphs:['target','dot','ring'],text:'Throbbing, pulsing pain is typical of a migraine, especially if light or sound bothers you or you feel sick.'},
+  pressure:{name:'Tight, squeezing',col:[139,92,201],glyphs:['plus','square','ring'],text:'A tight, band-like squeeze is the classic tension headache, usually from stress, tired muscles or not enough sleep.'},
+  stabbing:{name:'Stabbing',col:[230,170,10],glyphs:['x','tri','bowtie'],text:'Quick jabs that last a few seconds are often harmless “ice pick” headaches. Tell a doctor if they’re new or keep coming.'},
+  dull:{name:'Dull ache',col:[80,115,190],glyphs:['ring','dot','half'],text:'A steady, dull ache often comes from being tired, dehydrated, hungry or stressed.'},
+  burning:{name:'Burning',col:[240,120,30],glyphs:['half','tri','target'],text:'A burning or tingly scalp can come from an irritated nerve or a tight hairstyle.'}
+};
+let sel=null,feel=null,hover=null;
+
+/* ---------- noise for the folds ---------- */
+function h3(x,y,z){let h=(x*374761393+y*668265263+z*1274126177)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967295}
+function vn(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=x-X,fy=y-Y,fz=z-Z,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),w=fz*fz*(3-2*fz);
+  const l=(a,b,t)=>a+(b-a)*t;
+  return l(l(l(h3(X,Y,Z),h3(X+1,Y,Z),u),l(h3(X,Y+1,Z),h3(X+1,Y+1,Z),u),v),l(l(h3(X,Y,Z+1),h3(X+1,Y,Z+1),u),l(h3(X,Y+1,Z+1),h3(X+1,Y+1,Z+1),u),v),w)}
+const ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+
+/* ---------- an even sphere (icosphere) to sculpt from ---------- */
+function icosphere(detail){
+  const t=(1+Math.sqrt(5))/2;let V=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(v=>{const l=Math.hypot(...v);return v.map(c=>c/l)});
+  let F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  for(let d=0;d<detail;d++){const cache=new Map(),NF=[];
+    const mid=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(cache.has(k))return cache.get(k);const p=V[a],q=V[b],m=[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2],l=Math.hypot(...m);V.push(m.map(c=>c/l));cache.set(k,V.length-1);return V.length-1};
+    for(const[a,b,c]of F){const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);NF.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}F=NF}
+  return{V,F};
+}
+
+/* ---------- one hemisphere: an egg shape, flat on the inside, with a temporal lobe and folds ---------- */
+const BASE=[233,184,177],GROOVE=[168,108,108];
+function hemisphere(side,ico){   // side +1 = the person’s left (viewer’s right from the front), −1 = right
+  const n=ico.V.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),region=new Array(n),groove=new Float32Array(n),local=new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    let[x,y,z]=ico.V[i];
+    // proportions: long front to back, a bit taller at the back, flat underneath
+    let X=x*.62,Y=y*.72,Z=z*1.08;
+    if(Y<-.25)Y=-.25+(Y+.25)*.45;
+    Y+=.06*Math.cos(z*1.4);
+    // the temporal lobe bulges down and out on the side
+    const temp=ss(.1,.75,x)*ss(.2,-.5,y)*ss(-.6,.2,z)*ss(.8,.1,z);X+=temp*.12;Y-=temp*.16;
+    // the inside faces flatten against the other half
+    if(X<-.25)X=-.25+(X+.25)*.18;
+    // folds: grooves where a warped noise crosses zero
+    const fq=6.4,wx=vn(X*2.2+7,Y*2.2,Z*2.2)*1.6,wy=vn(X*2.2,Y*2.2+11,Z*2.2)*1.6,wz=vn(X*2.2,Y*2.2,Z*2.2+3)*1.6;
+    const nz=vn(X*fq+wx+side*40,Y*fq+wy,Z*fq+wz)*2-1;
+    // rounded gyri: deep narrow grooves, soft domed ridges between them
+    let g=1-Math.pow(ss(0,.17,Math.abs(nz)),.7);
+    // two big landmark grooves: the one above the temporal lobe, and the one across the top
+    const syl=(1-ss(0,.045,Math.abs(Y-(-.05+(Z+.1)*.32))))*ss(.15,.3,X)*ss(-.4,-.25,Z)*ss(.7,.55,Z);
+    const cen=(1-ss(0,.035,Math.abs(Z-(.12-Y*.25))))*ss(0,.12,Y);
+    g=Math.max(g,syl,cen*.9);
+    const L=Math.hypot(X,Y,Z),dep=1-g*.06/L;X*=dep;Y*=dep;Z*=dep;
+    groove[i]=g;local[i*3]=X;local[i*3+1]=Y;local[i*3+2]=Z;
+    pos[i*3]=side*(X+.29);pos[i*3+1]=Y;pos[i*3+2]=Z;
+    // which part of the head this point belongs to
+    const lft=side>0;
+    region[i]=Z>.36?(lft?'frontL':'frontR'):Z<-.5?(lft?'backL':'backR'):(Y<.1&&X>.25)?(lft?'left':'right'):'top';
+    const s=1-g*.55;col[i*3]=BASE[0]/255*s+GROOVE[0]/255*(1-s);col[i*3+1]=BASE[1]/255*s+GROOVE[1]/255*(1-s);col[i*3+2]=BASE[2]/255*s+GROOVE[2]/255*(1-s);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const idx=[];for(const f of ico.F)side>0?idx.push(f[0],f[1],f[2]):idx.push(f[0],f[2],f[1]);geo.setIndex(idx);geo.computeVertexNormals();
+  return{geo,region,groove,base:col.slice(),n,pos};
+}
+
+/* ---------- three.js scene ---------- */
+const stage=$('stage'),gl=$('gl'),fx=$('fx'),fc=fx.getContext('2d');
+const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserveDrawingBuffer:false});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);cam.position.set(0,0,5.6);
+scene.add(new THREE.HemisphereLight(0xfff6ee,0x8a6a66,.75));
+const key=new THREE.DirectionalLight(0xffffff,.85);key.position.set(2.5,3,4);scene.add(key);
+const rim=new THREE.DirectionalLight(0xffd9d0,.5);rim.position.set(-3,1,-3);scene.add(rim);
+const brain=new THREE.Group();scene.add(brain);
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0});
+let H=[],meshes=[];
+
+function build(){
+  const ico=icosphere(6);
+  for(const side of[1,-1]){const h=hemisphere(side,ico);const m=new THREE.Mesh(h.geo,mat);m.userData.h=h;brain.add(m);H.push(h);meshes.push(m)}
+  // cerebellum: a small striped ball tucked under the back
+  const cg=new THREE.SphereGeometry(.42,96,64),cp=cg.attributes.position,cc=new Float32Array(cp.count*3);
+  for(let i=0;i<cp.count;i++){let x=cp.getX(i)*1.45,y=cp.getY(i)*.62,z=cp.getZ(i)*.9;const s=.5+.5*Math.sin(y*90);const d=1-s*.025;cp.setXYZ(i,x*d,y*d-.34,z*d-.78);const k=.78+.22*s;cc[i*3]=.82*k;cc[i*3+1]=.6*k;cc[i*3+2]=.58*k}
+  cg.setAttribute('color',new THREE.BufferAttribute(cc,3));cg.computeVertexNormals();brain.add(new THREE.Mesh(cg,mat));
+  // brainstem
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.7,32),new THREE.MeshStandardMaterial({color:0xD9A8A2,roughness:.7}));st.position.set(0,-.62,-.38);st.rotation.x=.35;brain.add(st);
+  brain.rotation.set(.35,-.6,0);
+  $('loading').hidden=true;
+  // where to draw the glyphs for each part: points spread over its surface
+  for(const id of ORDER){SAMPLES[id]=[];for(const[hi,h]of H.entries()){const idxs=[];for(let i=0;i<h.n;i++)if(h.region[i]===id&&h.groove[i]<.3&&h.pos[i*3+1]>-.12)idxs.push(i);
+    for(let k=0;k<26&&idxs.length;k++){const i=idxs[Math.floor(Math.random()*idxs.length)];SAMPLES[id].push({hi,i,ph:Math.random()*6.28,g:Math.floor(Math.random()*3)})}}}
+}
+const SAMPLES={};
+
+/* ---------- color the picked part, animated by how it feels ---------- */
+const lerp=(a,b,t)=>a+(b-a)*t;
+function paint(t){
+  for(const[hi,h]of H.entries()){const c=meshes[hi].geometry.attributes.color,arr=c.array;let dirty=false;
+    for(let i=0;i<h.n;i++){const r=h.region[i];let k=0,col=null;
+      if(r===sel){const f=FEELS[feel]||{col:[226,57,43]};col=f.col;
+        const px=h.pos[i*3],py=h.pos[i*3+1],pz=h.pos[i*3+2];
+        k=feel==='throbbing'?.35+.45*Math.pow(.5+.5*Math.sin(t*7.2),3):
+          feel==='pressure'?.45+.2*Math.sin(t*1.6):
+          feel==='stabbing'?.28+(vn(px*9,py*9,pz*9+Math.floor(t*6))>.7?.5:0):
+          feel==='dull'?.32+.1*Math.sin(t*.9):
+          feel==='burning'?.35+.35*vn(px*6,py*6-t*2.2,pz*6):.45+.15*Math.sin(t*3);
+        k*=1-h.groove[i]*.35}
+      else if(r===hover){col=[90,90,90];k=.12}
+      const b0=h.base[i*3],b1=h.base[i*3+1],b2=h.base[i*3+2];
+      const n0=col?lerp(b0,col[0]/255,k):b0,n1=col?lerp(b1,col[1]/255,k):b1,n2=col?lerp(b2,col[2]/255,k):b2;
+      if(arr[i*3]!==n0||arr[i*3+1]!==n1||arr[i*3+2]!==n2){arr[i*3]=n0;arr[i*3+1]=n1;arr[i*3+2]=n2;dirty=true}}
+    if(dirty)c.needsUpdate=true}
+}
+
+/* ---------- the glyph effects from day 12, floating over the picked part ---------- */
+function glyph(c,kind,x,y,s,col){c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.14);c.beginPath();
+  switch(kind){
+    case'dot':c.arc(x,y,s*.26,0,7);c.fill();break;
+    case'ring':c.arc(x,y,s*.32,0,7);c.stroke();break;
+    case'target':c.arc(x,y,s*.38,0,7);c.stroke();c.beginPath();c.arc(x,y,s*.14,0,7);c.fill();break;
+    case'plus':c.moveTo(x-s*.32,y);c.lineTo(x+s*.32,y);c.moveTo(x,y-s*.32);c.lineTo(x,y+s*.32);c.stroke();break;
+    case'square':c.rect(x-s*.26,y-s*.26,s*.52,s*.52);c.stroke();break;
+    case'x':c.moveTo(x-s*.28,y-s*.28);c.lineTo(x+s*.28,y+s*.28);c.moveTo(x+s*.28,y-s*.28);c.lineTo(x-s*.28,y+s*.28);c.stroke();break;
+    case'tri':c.moveTo(x,y-s*.34);c.lineTo(x+s*.3,y+s*.22);c.lineTo(x-s*.3,y+s*.22);c.closePath();c.fill();break;
+    case'bowtie':c.moveTo(x-s*.34,y-s*.24);c.lineTo(x+s*.34,y+s*.24);c.lineTo(x+s*.34,y-s*.24);c.lineTo(x-s*.34,y+s*.24);c.closePath();c.fill();break;
+    case'half':c.arc(x,y,s*.32,Math.PI,0);c.closePath();c.fill();break}}
+const V=new THREE.Vector3(),N=new THREE.Vector3(),camDir=new THREE.Vector3();
+function effects(t){
+  const w=fx.clientWidth,h=fx.clientHeight;fc.clearRect(0,0,fx.width,fx.height);if(!sel||!feel)return;
+  const f=FEELS[feel],col='rgb('+f.col.join(',')+')';
+  for(const s of SAMPLES[sel]){const m=meshes[s.hi],p=m.geometry.attributes.position,nn=m.geometry.attributes.normal;
+    V.set(p.getX(s.i),p.getY(s.i),p.getZ(s.i)).applyMatrix4(m.matrixWorld);N.set(nn.getX(s.i),nn.getY(s.i),nn.getZ(s.i)).transformDirection(m.matrixWorld);
+    camDir.copy(cam.position).sub(V).normalize();const facing=N.dot(camDir);if(facing<.15)continue;
+    // each glyph lifts off the surface, a little differently for each feeling
+    const lift=feel==='throbbing'?.06+.08*Math.pow(.5+.5*Math.sin(t*7.2+s.ph),2):feel==='stabbing'?(Math.sin(t*9+s.ph)>.6?.16:.04):feel==='burning'?.05+((t*.6+s.ph)%1)*.16:feel==='pressure'?.05+.03*Math.sin(t*1.6):.06+.03*Math.sin(t+s.ph);
+    V.addScaledVector(N,lift).project(cam);
+    const x=(V.x*.5+.5)*w,y=(-V.y*.5+.5)*h,size=(feel==='throbbing'?12+8*Math.pow(.5+.5*Math.sin(t*7.2),3):feel==='pressure'?13-3*Math.sin(t*1.6):14)*Math.min(1.4,w/700+.5);
+    fc.globalAlpha=Math.min(1,facing*1.6)*(feel==='burning'?1-((t*.6+s.ph)%1)*.7:1);
+    glyph(fc,f.glyphs[s.g],x*dpr,y*dpr,size*dpr,col)}
+  fc.globalAlpha=1;
+}
+
+/* ---------- turning: drag, presets, and a slow spin ---------- */
+let dpr=1,rotT={x:.35,y:-.6},spin=true,drag=null,lastInteract=0;
+const VIEWS={front:{x:.15,y:0},top:{x:1.35,y:0},left:{x:.15,y:-1.57},right:{x:.15,y:1.57},back:{x:.15,y:3.14}};
+const FACE={frontL:{x:.25,y:-.45},frontR:{x:.25,y:.45},top:{x:1.2,y:0},left:{x:.1,y:-1.45},right:{x:.1,y:1.45},backL:{x:.35,y:-2.7},backR:{x:.35,y:2.7}};
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.position.z=r.width<r.height?7.4:5.6;cam.updateProjectionMatrix();fx.width=r.width*dpr;fx.height=r.height*dpr}
+addEventListener('resize',resize);
+function setSpin(v){spin=v;document.querySelector('[data-v=spin]').setAttribute('aria-pressed',v)}
+$('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='spin'){setSpin(!spin);return}setSpin(false);
+  const v=VIEWS[b.dataset.v];rotT={x:v.x,y:near(brain.rotation.y,v.y)}};
+const near=(cur,tgt)=>tgt+Math.round((cur-tgt)/(2*Math.PI))*2*Math.PI;
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+function pickAt(e){const r=gl.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+  const hit=ray.intersectObjects(meshes)[0];return hit?hit.object.userData.h.region[hit.face.a]:null}
+gl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx:rotT.x,ry:rotT.y,moved:false};gl.setPointerCapture(e.pointerId);gl.classList.add('drag')});
+gl.addEventListener('pointermove',e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4){drag.moved=true;setSpin(false)}
+    rotT={x:Math.max(-.6,Math.min(1.5,drag.rx+dy*.008)),y:drag.ry+dx*.01};brain.rotation.x=rotT.x;brain.rotation.y=rotT.y;lastInteract=performance.now();return}
+  const id=pickAt(e);hover=id;const tag=$('tag');if(id){const r=stage.getBoundingClientRect();tag.style.left=(e.clientX-r.left)+'px';tag.style.top=(e.clientY-r.top)+'px';tag.textContent=PARTS[id].name;tag.style.opacity=1}else tag.style.opacity=0});
+gl.addEventListener('pointerleave',()=>{hover=null;$('tag').style.opacity=0});
+gl.addEventListener('pointerup',e=>{gl.classList.remove('drag');if(drag&&!drag.moved){const id=pickAt(e);if(id)pick(id,false)}drag=null});
+
+/* ---------- the panel ---------- */
+function pick(id,turn){sel=id;if(!feel)feel=null;setSpin(false);if(turn!==false){const f=FACE[id];rotT={x:f.x,y:near(brain.rotation.y,f.y)}}else{const f=FACE[id];rotT={x:f.x,y:near(brain.rotation.y,f.y)}}panel()}
+function panel(){
+  $('parts').innerHTML=ORDER.map(k=>'<button type="button" class="chip" data-p="'+k+'" aria-pressed="'+(sel===k)+'">'+PARTS[k].name+'</button>').join('');
+  if(!sel){$('detail').hidden=true;return}
+  const p=PARTS[sel];$('eyebrow').textContent='It hurts here';$('name').textContent=p.name;$('sub').textContent=p.sub;$('detail').hidden=false;
+  $('feel').innerHTML=Object.entries(FEELS).map(([k,v])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(feel===k)+'"><span class="dot" style="background:rgb('+v.col.join(',')+')"></span>'+v.name+'</button>').join('');
+  $('kind').textContent=feel?FEELS[feel].text:'Pick one and the brain shows it.';
+  $('why').innerHTML=p.reasons.map(r=>'<li>'+r+'</li>').join('');$('help').textContent=p.help;
+}
+$('parts').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
+$('feel').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;feel=feel===b.dataset.f?null:b.dataset.f;panel()};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pick(ORDER[(ORDER.indexOf(sel)+1)%7])}if(e.key==='ArrowLeft'){pick(ORDER[(ORDER.indexOf(sel)+6)%7])}});
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
+  if(spin&&!drag)rotT.y+=.004;
+  if(!drag){brain.rotation.x+=(rotT.x-brain.rotation.x)*.08;brain.rotation.y+=(rotT.y-brain.rotation.y)*.08}
+  // a pressure headache squeezes the whole brain a little
+  const sq=sel&&feel==='pressure'?1-.025*(.5+.5*Math.sin(t*1.6)):1;brain.scale.set(sq,1,sq);
+  paint(t);renderer.render(scene,cam);brain.updateMatrixWorld();effects(t)}
+setTimeout(()=>{build();resize();panel();loop()},30);
+})();
+</script>
+</body>
+</html>
