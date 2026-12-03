@@ -123,6 +123,10 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px
 @keyframes hideTyping{to{display:none;visibility:hidden;height:0;padding:0;margin:0}}
 .arrive{animation:fadeUp .4s ease both}
 
+.revise{display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding:2px 2px 0}
+.revise button{border:1px solid var(--line);background:var(--bubble);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--ink)}
+.revise button:hover{border-color:var(--mine)}
+.bubble.mine.editing{opacity:.55;outline:2px dashed var(--mine);outline-offset:3px}
 .skip{align-self:flex-start;margin-left:38px;border:0;background:none;color:var(--muted);font-size:13px;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 
 .moods{display:flex;gap:6px;flex-wrap:wrap}
@@ -453,12 +457,13 @@ const ICON = {
   lockLg:'<svg viewBox="0 0 24 24" width="28" height="28" style="margin:0 auto 10px;color:var(--accent)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   mark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>'
 };
-let view = 'today', filter = 'all', introduced = null, justAnswered = false;
+let view = 'today', filter = 'all', introduced = null, justAnswered = false, revising = false;
 
 function streakPill(){
   const n = streak(), cold = !answeredToday();
   return `<button class="streak${cold?' cold':''}" id="streakBtn" type="button" aria-label="${n} day streak. Open streak and settings">${ICON.flame}${n}</button>`;
 }
+const untilMidnight = () => { const n=new Date(), m=new Date(n); m.setHours(24,0,0,0); const mins=Math.max(0,Math.round((m-n)/60000)); return mins>=60 ? Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m' : mins+'m'; };
 const timeLabel = v => { const [h,m]=v.split(':').map(Number); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
 const group = (bubbles) => `<div class="grp"><span class="av">${appIcon()}</span><div class="msgs">${bubbles}</div></div>`;
 const anim = (on, i) => on ? ` arrive" style="animation-delay:${(.9+i*.7).toFixed(2)}s` : '';
@@ -471,7 +476,7 @@ function render(){
   $('tabThreads').setAttribute('aria-current', (view==='threads'||view.startsWith('thread:'))?'page':'false');
   $('tabCal').setAttribute('aria-current', view==='calendar'?'page':'false');
   $('todayDot').hidden = answeredToday();
-  $('composer').hidden = !(view==='today' && !answeredToday());
+  $('composer').hidden = !(view==='today' && (!answeredToday() || revising));
   $('appbar').classList.toggle('contact', view==='today');
   if(view==='today') renderToday(today());
   else if(view==='threads') renderThreads(today());
@@ -494,7 +499,10 @@ function renderToday(t){
     if(!(state.skipped[t]||[]).length) h += `<button class="skip${anim(first,1)}" id="skipBtn" type="button">Not ready for this one today</button>`;
   } else {
     const a = justAnswered ? ' fade-in' : '', del = i => justAnswered ? ` style="animation-delay:${.4+i*.35}s"` : '';
-    h += `<div class="row out${a}"><div class="bubble mine">${esc(mine.text)}</div></div><div class="meta">Answered · day ${streak()}</div>`;
+    h += `<div class="row out${a}"><div class="bubble mine${revising?' editing':''}">${esc(mine.text)}</div></div><div class="meta">Answered · day ${streak()}${mine.revised?' · revised':''}</div>`;
+    // today's answer can be changed until midnight; after that it's kept as it is
+    const left = untilMidnight();
+    h += `<div class="revise${a}">${revising?`<span>Editing your answer below</span><button type="button" id="cancelRev">Cancel</button>`:`<span>You can revise this until midnight · ${left} left</span><button type="button" id="reviseBtn">Revise</button>`}</div>`;
     let i = 1;
     if(past.length){
       h += `<div class="reveal-head${a}"${del(i++)}>What past you said</div>`;
@@ -502,11 +510,11 @@ function renderToday(t){
         h += `<div class="past${a}"${del(i++)}><span class="when">${fmt(p.date)} · ${ago(diff(p.date,t))}${p.mood?' · felt '+MOOD[p.mood][1].toLowerCase():''}</span><div class="bubble old">${esc(p.text)}</div></div>`;
       });
     }
-    const back = past.length ? `I’ll ask this again on ${longDate(addDays(t,INTERVAL))}.` : `First time for this one. I’ll ask again on ${longDate(addDays(t,INTERVAL))}, and you’ll see today’s answer next to the new one.`;
-    h += `<div class="${a}"${del(i++)}>${group(`<div class="bubble pip">${back} See you tomorrow at ${timeLabel(state.reminder)}.</div>`)}</div>`;
   }
   $('main').innerHTML = h + '</div>';
   const sk = $('skipBtn'); if(sk) sk.addEventListener('click', ()=>skipToday(qid));
+  const rv = $('reviseBtn'); if(rv) rv.addEventListener('click', ()=>{ revising = true; render(); ta.value = mine.text; ta.dispatchEvent(new Event('input')); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+  const cr = $('cancelRev'); if(cr) cr.addEventListener('click', ()=>{ revising = false; ta.value=''; ta.style.height='auto'; $('send').disabled = true; render(); });
   $('main').querySelectorAll('.mood').forEach(btn=>btn.addEventListener('click',()=>{
     const first = !mine.mood; mine.mood = btn.dataset.m; save(); render();
     if(first){ const last = $('main').lastElementChild.lastElementChild; if(last) last.classList.add('fade-in'); }
@@ -648,7 +656,11 @@ ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=Math.m
 ta.addEventListener('keydown',e=>{ if(e.key==='Enter' && (e.metaKey||e.ctrlKey)){ e.preventDefault(); $('composer').requestSubmit(); } });
 $('composer').addEventListener('submit',e=>{
   e.preventDefault();
-  const text = ta.value.trim(); if(!text || answeredToday()) return;
+  const text = ta.value.trim(); if(!text) return;
+  if(revising){ const e2 = state.entries.find(x=>x.date===today()); revising = false;
+    if(e2 && text !== e2.text){ e2.text = text; e2.revised = true; save(); toast('Revised'); }
+    ta.value=''; ta.style.height='auto'; $('send').disabled = true; render(); return; }
+  if(answeredToday()) return;
   const before = streak();
   state.entries.push({qid:todaysQid(), date:today(), text, mood:null, kept:false}); save();
   ta.value=''; ta.style.height='auto'; $('send').disabled = true;
@@ -739,7 +751,8 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ vi
 let lastNudge = null;
 function tick(){
   const t = today(), now = new Date(), hm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  if(shownDay !== t){ shownDay = t; introduced = null; applyFreezes(); render(); }
+  if(shownDay !== t){ shownDay = t; introduced = null; if(revising){ revising = false; ta.value=''; } applyFreezes(); render(); }
+  else if(view==='today' && answeredToday() && !revising) render();
   if(answeredToday() || lastNudge === t || hm < state.reminder) return;
   lastNudge = t; showNotif();
   if(state.notify && 'Notification' in window && Notification.permission==='granted'){
