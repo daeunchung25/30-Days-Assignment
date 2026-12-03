@@ -20,11 +20,11 @@ window.BEST = [
     cover: "best/diary/diary-cover.jpg"
   },
   {
-    title: "Soft Serve Stacker",
-    from: 20,
-    what: "The soft serve game, finished. Five flavors that pour differently: chocolate is thick and forgiving, strawberry snaps, twist is two colors at once. Wait too long and it melts and drips down a real waffle cone. My six tallest cones are kept on a shelf, and each one can be saved as a card.",
-    link: "best/softserve/",
-    cover: "best/softserve/softserve-cover.jpg"
+    title: "Rest",
+    from: 22,
+    what: "The sleep tracker became a picture of my sleep. Every day is one ring on a 24-hour clock, newest on the outside, so a month shows how steady or scattered my nights are. It reads the pattern back to me, and red dots mark my headaches from the Brain map, next to the night before. Saves as a poster.",
+    link: "best/sleep/",
+    cover: "best/sleep/sleep-cover.jpg"
   },
   {
     title: "Paper Diorama",
