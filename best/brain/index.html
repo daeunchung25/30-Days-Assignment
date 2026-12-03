@@ -4,30 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brain map, refined | 30 days</title>
+<meta name="description" content="A 3D brain that shows what a headache feels like, and keeps a diary that turns into a heat map of where your head usually hurts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EFEBE4;--paper:#FFFFFF;--ink:#1D1B19;--muted:#7D766C;--line:#DDD6CB;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#EFEBE4;--paper:#FFFFFF;--ink:#1D1B19;--muted:#7D766C;--line:#DDD6CB;--hot:#E2392B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
 body{margin:0;background:radial-gradient(ellipse at 40% 35%,#F8F5EF,var(--bg) 70%);min-height:100vh;color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .top{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px;gap:10px}
 .top a{color:var(--muted);font-size:13px;text-decoration:none}
 .top h1{font-family:"Instrument Serif",serif;font-weight:400;font-style:italic;font-size:30px;margin:0}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;padding:0 20px 24px;min-height:calc(100vh - 70px)}
-.stage{position:relative;min-height:520px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:10px;padding:0 20px 24px;min-height:calc(100vh - 70px)}
+.stage{position:sticky;top:14px;align-self:start;height:calc(100dvh - 100px);min-height:520px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{cursor:grab;touch-action:none}#gl.drag{cursor:grabbing}
 #fx{pointer-events:none}
-.views{position:absolute;left:0;bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.modes{position:absolute;left:0;top:0;display:flex;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:3px;z-index:2}
+.modes button{border:0;background:none;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.snd{position:absolute;right:0;top:0;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;z-index:2}
+.views{position:absolute;left:0;bottom:6px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
 .views button{border:1px solid var(--line);background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .views button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.replay{position:absolute;left:0;right:0;bottom:52px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:8px 12px;z-index:2;max-width:560px}
+.replay button{border:0;background:var(--ink);color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;flex:none;display:grid;place-items:center}
+.replay button svg{width:14px;height:14px}
+.replay input{flex:1;accent-color:var(--hot)}
+.replay .d{font-size:13px;font-weight:700;min-width:118px;text-align:right;font-variant-numeric:tabular-nums}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
-.tag{position:absolute;pointer-events:none;transform:translate(-50%,-140%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.tag{position:absolute;pointer-events:none;transform:translate(-50%,-140%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .15s;z-index:3}
+.legend{position:absolute;right:0;bottom:8px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);z-index:2}
+.legend i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#E9B8B1,#F6C96A,#E2392B,#7A1020)}
 .panel{align-self:start;position:sticky;top:14px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 50px -36px rgba(40,25,10,.4)}
 .panel .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
 .panel h2{font-family:"Instrument Serif",serif;font-weight:400;font-size:40px;line-height:1;margin:6px 0 8px}
@@ -40,38 +51,103 @@ h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted
 ul.why{margin:0;padding-left:18px;line-height:1.6}
 .help{margin:0;font-size:16px;line-height:1.5}
 .kind{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.sev{display:flex;align-items:center;gap:12px}
+.sev input{flex:1;accent-color:var(--hot)}
+.sev b{font-size:22px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.logrow{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.logrow input{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:13px}
+.main-btn{border:0;background:var(--hot);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.main-btn:disabled{opacity:.4;cursor:default}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer}
 .care{font-size:12px;color:var(--muted);margin-top:20px;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
 .care b{color:var(--ink)}
-@media (max-width:900px){.main{grid-template-columns:1fr}.stage{min-height:62vh}.panel{position:static}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.05}
+.stat span{font-size:12px;color:var(--muted)}
+.tod{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end;height:84px}
+.tod div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--muted)}
+.tod i{display:block;width:100%;background:var(--hot);border-radius:6px 6px 2px 2px;min-height:2px;opacity:.85}
+.days{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.days span{aspect-ratio:1;border-radius:50%;background:#F1ECE4;display:block}
+.sleep{font-size:14px;line-height:1.5;margin:0}
+.log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
+.log li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.log li:first-child{border-top:0}
+.log .dot{width:10px;height:10px;border-radius:50%}
+.log small{display:block;color:var(--muted);font-size:12px}
+.log button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px}
+.badge{display:inline-block;background:#F6E3C9;color:#8A5A14;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;margin-left:6px;vertical-align:middle}
+.empty{font-size:14px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;transition:opacity .3s,transform .3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){.main{grid-template-columns:1fr}.stage{position:relative;top:0;height:64vh;min-height:420px}.panel{position:static}.legend{display:none}}
 </style>
 </head>
 <body>
-<div class="top"><a id="back" href="../../">30 days · Refined</a><h1>Brain map</h1><span style="width:60px"></span></div>
+<div class="top"><a id="back" href="../../">← 30 days</a><h1>Brain map</h1><span style="width:60px"></span></div>
 <div class="main">
   <div class="stage" id="stage">
-    <canvas id="gl" role="img" aria-label="A 3D brain. Drag to turn it. Tap a part to see why it might hurt there."></canvas>
+    <canvas id="gl" role="img" aria-label="A 3D brain. Drag to turn it. Tap a part to see why it might hurt there, and how it feels."></canvas>
     <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="modes" role="group" aria-label="Mode"><button type="button" id="mNow" aria-pressed="true">Right now</button><button type="button" id="mMap" aria-pressed="false">My map</button></div>
+    <button class="snd" id="snd" type="button" aria-pressed="true">Sound on</button>
     <div class="tag" id="tag"></div>
     <div class="loading" id="loading">growing a brain…</div>
+    <div class="replay" id="replay" hidden>
+      <button type="button" id="play" aria-label="Replay the month"><svg viewBox="0 0 24 24" fill="currentColor"><path id="playIcon" d="M7 4l14 8-14 8z"/></svg></button>
+      <input type="range" id="scrub" min="0" max="30" value="30" aria-label="Day">
+      <span class="d" id="scrubD"></span>
+    </div>
+    <div class="legend" id="legend" hidden>never<i></i>often</div>
     <div class="views" id="views" role="group" aria-label="Turn to"><button type="button" data-v="front">Front</button><button type="button" data-v="top">Top</button><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button><button type="button" data-v="back">Back</button><button type="button" data-v="spin" aria-pressed="true">Spin</button></div>
   </div>
   <aside class="panel" aria-live="polite">
-    <p class="eyebrow" id="eyebrow">Where does it hurt?</p>
-    <h2 id="name">Pick a part</h2>
-    <p class="sub" id="sub">Drag to turn the brain, then tap where your head hurts. Front is where your forehead is.</p>
-    <div class="parts" id="parts" role="group" aria-label="Parts"></div>
-    <div id="detail" hidden>
-      <h3>How does it feel?</h3>
-      <div class="parts" id="feel" role="group" aria-label="How it feels"></div>
-      <p class="kind" id="kind"></p>
-      <h3>Why it might hurt here</h3>
-      <ul class="why" id="why"></ul>
-      <h3>Might help</h3>
-      <p class="help" id="help"></p>
+    <div id="nowPanel">
+      <p class="eyebrow" id="eyebrow">Where does it hurt?</p>
+      <h2 id="name">Pick a part</h2>
+      <p class="sub" id="sub">Drag to turn the brain, then tap where your head hurts. Front is where your forehead is.</p>
+      <div class="parts" id="parts" role="group" aria-label="Parts"></div>
+      <div id="detail" hidden>
+        <h3>How does it feel?</h3>
+        <div class="parts" id="feel" role="group" aria-label="How it feels"></div>
+        <p class="kind" id="kind"></p>
+        <div id="sevBox" hidden>
+          <h3>How bad?</h3>
+          <div class="sev"><input type="range" id="sev" min="1" max="10" value="5" aria-label="How bad, 1 to 10"><b id="sevV">5/10</b></div>
+          <div class="logrow"><input type="datetime-local" id="when" aria-label="When it started"><button class="main-btn" id="logBtn" type="button">Log this headache</button></div>
+        </div>
+        <h3>Why it might hurt here</h3>
+        <ul class="why" id="why"></ul>
+        <h3>Might help</h3>
+        <p class="help" id="help"></p>
+      </div>
+    </div>
+    <div id="mapPanel" hidden>
+      <p class="eyebrow">My map<span class="badge" id="sampleBadge" hidden>Sample</span></p>
+      <h2 id="mapTitle">Where it usually hurts</h2>
+      <p class="sub" id="mapSub"></p>
+      <div id="mapEmpty" hidden>
+        <p class="empty">No headaches logged yet. In <b>Right now</b>, tap where it hurts, pick how it feels, and press <b>Log this headache</b>. Over time this turns into your own map.</p>
+        <button class="ghost" id="sampleBtn" type="button">Show a sample month</button>
+      </div>
+      <div id="mapFull">
+        <div class="stats" id="stats"></div>
+        <h3>Time of day</h3>
+        <div class="tod" id="tod"></div>
+        <h3>Last 30 days</h3>
+        <div class="days" id="days"></div>
+        <h3>Sleep the night before</h3>
+        <p class="sleep" id="sleep"></p>
+        <h3>Logged</h3>
+        <ul class="log" id="log"></ul>
+        <p style="margin:12px 0 0"><button class="ghost" id="clearSample" type="button">Add a sample month</button></p>
+      </div>
     </div>
     <p class="care"><b>Get help right away</b> if this is the worst headache of your life, it came on suddenly like a thunderclap, or it comes with a fever and stiff neck, confusion, weakness or numbness, or trouble speaking or seeing, or after hitting your head. These are common reasons, not a diagnosis.</p>
   </aside>
 </div>
+<div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -88,13 +164,13 @@ const PARTS={
 };
 const ORDER=['frontL','frontR','top','left','right','backL','backR'];
 const FEELS={
-  throbbing:{name:'Throbbing',col:[226,57,43],glyphs:['target','dot','ring'],text:'Throbbing, pulsing pain is typical of a migraine, especially if light or sound bothers you or you feel sick.'},
-  pressure:{name:'Tight, squeezing',col:[139,92,201],glyphs:['plus','square','ring'],text:'A tight, band-like squeeze is the classic tension headache, usually from stress, tired muscles or not enough sleep.'},
-  stabbing:{name:'Stabbing',col:[230,170,10],glyphs:['x','tri','bowtie'],text:'Quick jabs that last a few seconds are often harmless “ice pick” headaches. Tell a doctor if they’re new or keep coming.'},
-  dull:{name:'Dull ache',col:[80,115,190],glyphs:['ring','dot','half'],text:'A steady, dull ache often comes from being tired, dehydrated, hungry or stressed.'},
-  burning:{name:'Burning',col:[240,120,30],glyphs:['half','tri','target'],text:'A burning or tingly scalp can come from an irritated nerve or a tight hairstyle.'}
+  throbbing:{name:'Throbbing',col:[226,57,43],glyphs:['target','dot','ring'],text:'The spot pulses with your heartbeat. Throbbing pain is typical of a migraine, especially if light or sound bothers you or you feel sick.'},
+  pressure:{name:'Tight, squeezing',col:[139,92,201],glyphs:['plus','square','ring'],text:'The surface pinches in like a band tightening. That squeeze is the classic tension headache, usually from stress, tired muscles or not enough sleep.'},
+  stabbing:{name:'Stabbing',col:[230,170,10],glyphs:['x','tri','bowtie'],text:'Sharp spikes jab out and vanish. Quick jabs that last a few seconds are often harmless “ice pick” headaches. Tell a doctor if they’re new or keep coming.'},
+  dull:{name:'Dull ache',col:[80,115,190],glyphs:['ring','dot','half'],text:'A heavy fog settles in and the folds go soft. A steady, dull ache often comes from being tired, dehydrated, hungry or stressed.'},
+  burning:{name:'Burning',col:[240,120,30],glyphs:['half','tri','target'],text:'The area glows hot and shimmers. A burning or tingly scalp can come from an irritated nerve or a tight hairstyle.'}
 };
-let sel=null,feel=null,hover=null;
+let sel=null,feel=null,hover=null,mode='now';
 
 /* ---------- noise for the folds ---------- */
 function h3(x,y,z){let h=(x*374761393+y*668265263+z*1274126177)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967295}
@@ -115,31 +191,24 @@ function icosphere(detail){
 
 /* ---------- one hemisphere: an egg shape, flat on the inside, with a temporal lobe and folds ---------- */
 const BASE=[233,184,177],GROOVE=[168,108,108];
-function hemisphere(side,ico){   // side +1 = the person’s left (viewer’s right from the front), −1 = right
-  const n=ico.V.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),region=new Array(n),groove=new Float32Array(n),local=new Float32Array(n*3);
+function hemisphere(side,ico){
+  const n=ico.V.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),region=new Array(n),groove=new Float32Array(n);
   for(let i=0;i<n;i++){
     let[x,y,z]=ico.V[i];
-    // proportions: long front to back, a bit taller at the back, flat underneath
     let X=x*.62,Y=y*.72,Z=z*1.08;
     if(Y<-.25)Y=-.25+(Y+.25)*.45;
     Y+=.06*Math.cos(z*1.4);
-    // the temporal lobe bulges down and out on the side
     const temp=ss(.1,.75,x)*ss(.2,-.5,y)*ss(-.6,.2,z)*ss(.8,.1,z);X+=temp*.12;Y-=temp*.16;
-    // the inside faces flatten against the other half
     if(X<-.25)X=-.25+(X+.25)*.18;
-    // folds: grooves where a warped noise crosses zero
     const fq=6.4,wx=vn(X*2.2+7,Y*2.2,Z*2.2)*1.6,wy=vn(X*2.2,Y*2.2+11,Z*2.2)*1.6,wz=vn(X*2.2,Y*2.2,Z*2.2+3)*1.6;
     const nz=vn(X*fq+wx+side*40,Y*fq+wy,Z*fq+wz)*2-1;
-    // rounded gyri: deep narrow grooves, soft domed ridges between them
     let g=1-Math.pow(ss(0,.17,Math.abs(nz)),.7);
-    // two big landmark grooves: the one above the temporal lobe, and the one across the top
     const syl=(1-ss(0,.045,Math.abs(Y-(-.05+(Z+.1)*.32))))*ss(.15,.3,X)*ss(-.4,-.25,Z)*ss(.7,.55,Z);
     const cen=(1-ss(0,.035,Math.abs(Z-(.12-Y*.25))))*ss(0,.12,Y);
     g=Math.max(g,syl,cen*.9);
     const L=Math.hypot(X,Y,Z),dep=1-g*.06/L;X*=dep;Y*=dep;Z*=dep;
-    groove[i]=g;local[i*3]=X;local[i*3+1]=Y;local[i*3+2]=Z;
+    groove[i]=g;
     pos[i*3]=side*(X+.29);pos[i*3+1]=Y;pos[i*3+2]=Z;
-    // which part of the head this point belongs to
     const lft=side>0;
     region[i]=Z>.36?(lft?'frontL':'frontR'):Z<-.5?(lft?'backL':'backR'):(Y<.1&&X>.25)?(lft?'left':'right'):'top';
     const s=1-g*.55;col[i*3]=BASE[0]/255*s+GROOVE[0]/255*(1-s);col[i*3+1]=BASE[1]/255*s+GROOVE[1]/255*(1-s);col[i*3+2]=BASE[2]/255*s+GROOVE[2]/255*(1-s);
@@ -147,12 +216,23 @@ function hemisphere(side,ico){   // side +1 = the person’s left (viewer’s ri
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   const idx=[];for(const f of ico.F)side>0?idx.push(f[0],f[1],f[2]):idx.push(f[0],f[2],f[1]);geo.setIndex(idx);geo.computeVertexNormals();
-  return{geo,region,groove,base:col.slice(),n,pos};
+  return{geo,region,groove,base:col.slice(),basePos:pos.slice(),baseN:geo.attributes.normal.array.slice(),n,pos,idx};
+}
+
+/* ---------- soft weights: how much each point belongs to each part, blurred so effects fade at the edges ---------- */
+function weights(h){
+  const n=h.n,cnt=new Uint8Array(n),nb=[];for(let i=0;i<n;i++)nb.push([]);
+  for(let f=0;f<h.idx.length;f+=3){const a=h.idx[f],b=h.idx[f+1],c=h.idx[f+2];nb[a].push(b,c);nb[b].push(a,c);nb[c].push(a,b)}
+  h.W={};h.list={};
+  for(const r of ORDER){let w=new Float32Array(n),has=false;for(let i=0;i<n;i++)if(h.region[i]===r){w[i]=1;has=true}
+    if(!has)continue;
+    for(let it=0;it<6;it++){const o=new Float32Array(n);for(let i=0;i<n;i++){let s=w[i],k=1;const L=nb[i];for(let j=0;j<L.length;j++){s+=w[L[j]];k++}o[i]=s/k}w=o}
+    h.W[r]=w;const L=[];for(let i=0;i<n;i++)if(w[i]>.01)L.push(i);h.list[r]=Int32Array.from(L)}
 }
 
 /* ---------- three.js scene ---------- */
 const stage=$('stage'),gl=$('gl'),fx=$('fx'),fc=fx.getContext('2d');
-const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserveDrawingBuffer:false});
+const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,50);cam.position.set(0,0,5.6);
 scene.add(new THREE.HemisphereLight(0xfff6ee,0x8a6a66,.75));
@@ -160,46 +240,74 @@ const key=new THREE.DirectionalLight(0xffffff,.85);key.position.set(2.5,3,4);sce
 const rim=new THREE.DirectionalLight(0xffd9d0,.5);rim.position.set(-3,1,-3);scene.add(rim);
 const brain=new THREE.Group();scene.add(brain);
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:0});
-let H=[],meshes=[];
+let H=[],meshes=[];const SAMPLES={},CENTER={};
 
 function build(){
   const ico=icosphere(6);
-  for(const side of[1,-1]){const h=hemisphere(side,ico);const m=new THREE.Mesh(h.geo,mat);m.userData.h=h;brain.add(m);H.push(h);meshes.push(m)}
-  // cerebellum: a small striped ball tucked under the back
+  for(const side of[1,-1]){const h=hemisphere(side,ico);weights(h);const m=new THREE.Mesh(h.geo,mat);m.userData.h=h;brain.add(m);H.push(h);meshes.push(m)}
   const cg=new THREE.SphereGeometry(.42,96,64),cp=cg.attributes.position,cc=new Float32Array(cp.count*3);
   for(let i=0;i<cp.count;i++){let x=cp.getX(i)*1.45,y=cp.getY(i)*.62,z=cp.getZ(i)*.9;const s=.5+.5*Math.sin(y*90);const d=1-s*.025;cp.setXYZ(i,x*d,y*d-.34,z*d-.78);const k=.78+.22*s;cc[i*3]=.82*k;cc[i*3+1]=.6*k;cc[i*3+2]=.58*k}
   cg.setAttribute('color',new THREE.BufferAttribute(cc,3));cg.computeVertexNormals();brain.add(new THREE.Mesh(cg,mat));
-  // brainstem
   const st=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.7,32),new THREE.MeshStandardMaterial({color:0xD9A8A2,roughness:.7}));st.position.set(0,-.62,-.38);st.rotation.x=.35;brain.add(st);
   brain.rotation.set(.35,-.6,0);
   $('loading').hidden=true;
-  // where to draw the glyphs for each part: points spread over its surface
-  for(const id of ORDER){SAMPLES[id]=[];for(const[hi,h]of H.entries()){const idxs=[];for(let i=0;i<h.n;i++)if(h.region[i]===id&&h.groove[i]<.3&&h.pos[i*3+1]>-.12)idxs.push(i);
-    for(let k=0;k<26&&idxs.length;k++){const i=idxs[Math.floor(Math.random()*idxs.length)];SAMPLES[id].push({hi,i,ph:Math.random()*6.28,g:Math.floor(Math.random()*3)})}}}
+  for(const id of ORDER){SAMPLES[id]=[];let cx=0,cy=0,cz=0,cn=0;
+    for(const[hi,h]of H.entries()){const idxs=[];for(let i=0;i<h.n;i++)if(h.region[i]===id){cx+=h.basePos[i*3];cy+=h.basePos[i*3+1];cz+=h.basePos[i*3+2];cn++;if(h.groove[i]<.3&&h.basePos[i*3+1]>-.12)idxs.push(i)}
+      for(let k=0;k<26&&idxs.length;k++){const i=idxs[Math.floor(Math.random()*idxs.length)];SAMPLES[id].push({hi,i,ph:Math.random()*6.28,g:Math.floor(Math.random()*3)})}}
+    const c=new THREE.Vector3(cx/cn,cy/cn,cz/cn);c.multiplyScalar(1.18/c.length()*Math.min(1.1,c.length()+.2));CENTER[id]=c}
 }
-const SAMPLES={};
 
-/* ---------- color the picked part, animated by how it feels ---------- */
+/* ---------- how each kind of pain moves the surface ---------- */
 const lerp=(a,b,t)=>a+(b-a)*t;
-function paint(t){
-  for(const[hi,h]of H.entries()){const c=meshes[hi].geometry.attributes.color,arr=c.array;let dirty=false;
-    for(let i=0;i<h.n;i++){const r=h.region[i];let k=0,col=null;
-      if(r===sel){const f=FEELS[feel]||{col:[226,57,43]};col=f.col;
-        const px=h.pos[i*3],py=h.pos[i*3+1],pz=h.pos[i*3+2];
-        k=feel==='throbbing'?.35+.45*Math.pow(.5+.5*Math.sin(t*7.2),3):
-          feel==='pressure'?.45+.2*Math.sin(t*1.6):
-          feel==='stabbing'?.28+(vn(px*9,py*9,pz*9+Math.floor(t*6))>.7?.5:0):
-          feel==='dull'?.32+.1*Math.sin(t*.9):
-          feel==='burning'?.35+.35*vn(px*6,py*6-t*2.2,pz*6):.45+.15*Math.sin(t*3);
-        k*=1-h.groove[i]*.35}
-      else if(r===hover){col=[90,90,90];k=.12}
-      const b0=h.base[i*3],b1=h.base[i*3+1],b2=h.base[i*3+2];
-      const n0=col?lerp(b0,col[0]/255,k):b0,n1=col?lerp(b1,col[1]/255,k):b1,n2=col?lerp(b2,col[2]/255,k):b2;
-      if(arr[i*3]!==n0||arr[i*3+1]!==n1||arr[i*3+2]!==n2){arr[i*3]=n0;arr[i*3+1]=n1;arr[i*3+2]=n2;dirty=true}}
-    if(dirty)c.needsUpdate=true}
+const intensity=()=>+$('sev').value/10;
+function heartbeat(t){const P=60/72,ph=(t%P)/P,b=(x,c,w)=>Math.exp(-Math.pow((x-c)/w,2));return Math.min(1,b(ph,0,.05)+b(ph,1,.05)+.6*b(ph,.22,.05))}
+let spikes=[],nextSpike=0,lastSel='',deformed=new Set();
+function resetMesh(hi){const h=H[hi],g=meshes[hi].geometry;g.attributes.position.array.set(h.basePos);g.attributes.normal.array.set(h.baseN);g.attributes.color.array.set(h.base);
+  g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=g.attributes.color.needsUpdate=true}
+function deform(t){
+  const key=mode+sel+feel;if(key!==lastSel){for(let hi=0;hi<H.length;hi++)resetMesh(hi);lastHover=null;deformed.clear();lastSel=key;spikes=[];mapDirty=true}
+  if(mode!=='now'||!sel)return;
+  const amp=.35+intensity()*.95,f=FEELS[feel],hb=heartbeat(t),s16=.5+.5*Math.sin(t*1.6);
+  if(feel==='stabbing'&&t>nextSpike){ // new jabs at random spots in the part
+    nextSpike=t+.06+Math.random()*.16;
+    const opts=H.map((h,hi)=>({h,hi})).filter(o=>o.h.list[sel]);const o=opts[Math.floor(Math.random()*opts.length)];
+    const L=o.h.list[sel];let i;do{i=L[Math.floor(Math.random()*L.length)]}while(o.h.W[sel][i]<.7&&Math.random()<.9);
+    spikes.push({hi:o.hi,x:o.h.basePos[i*3],y:o.h.basePos[i*3+1],z:o.h.basePos[i*3+2],born:t,life:.28+Math.random()*.2});}
+  spikes=spikes.filter(s=>t-s.born<s.life);
+  for(const[hi,h]of H.entries()){const L=h.list[sel];if(!L)continue;deformed.add(hi);
+    const W=h.W[sel],g=meshes[hi].geometry,P=g.attributes.position.array,C=g.attributes.color.array,B=h.basePos,N=h.baseN,BC=h.base;
+    const sp=spikes.filter(s=>s.hi===hi);
+    for(let k=0;k<L.length;k++){const i=L[k],w=W[i],i3=i*3;let d=0,kc=0,col=f?f.col:[226,57,43],hot=null;
+      const px=B[i3],py=B[i3+1],pz=B[i3+2];
+      if(!feel){kc=.45+.15*Math.sin(t*3)}
+      else if(feel==='throbbing'){d=.045*amp*hb;kc=.28+.62*hb}
+      else if(feel==='pressure'){d=-amp*(.022+.03*s16);kc=.42+.22*s16}
+      else if(feel==='stabbing'){let e=0;for(const s of sp){const a=(t-s.born)/s.life,env=Math.pow(Math.sin(Math.PI*Math.min(1,a)),.6),dx=px-s.x,dy=py-s.y,dz=pz-s.z,r2=dx*dx+dy*dy+dz*dz;e+=env*Math.exp(-r2/.0016)}
+        d=.2*amp*e;kc=.26+Math.min(.7,e*1.2);if(e>.15)hot=[255,236,140]}
+      else if(feel==='dull'){d=.06*amp*h.groove[i];kc=.5;col=[150,160,186]}
+      else if(feel==='burning'){const nz=vn(px*7,py*7-t*2.4,pz*7);d=.012*amp*(nz-.5)*2;kc=.45+.45*nz;hot=nz>.55?[255,214,90]:[240,110,25]}
+      d*=w;kc*=w*(1-h.groove[i]*.3)*(.6+amp*.4);
+      P[i3]=px+N[i3]*d;P[i3+1]=py+N[i3+1]*d;P[i3+2]=pz+N[i3+2]*d;
+      const c=hot||col;C[i3]=lerp(BC[i3],c[0]/255,Math.min(1,kc));C[i3+1]=lerp(BC[i3+1],c[1]/255,Math.min(1,kc));C[i3+2]=lerp(BC[i3+2],c[2]/255,Math.min(1,kc))}
+    g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true;
+    g.computeVertexNormals();
+  }
+  if(feel==='throbbing'&&hb>.95&&!beatOn){beatOn=true;thump()}else if(hb<.5)beatOn=false;
+}
+let beatOn=false;
+
+/* ---------- hover tint in "right now" mode ---------- */
+let lastHover=null;
+function hoverTint(){
+  if(mode!=='now'||hover===lastHover)return;
+  for(const[hi,h]of H.entries()){const g=meshes[hi].geometry,C=g.attributes.color.array;let dirty=false;
+    for(const r of[lastHover,hover]){if(!r||r===sel||!h.list[r])continue;const L=h.list[r],W=h.W[r];
+      for(let k=0;k<L.length;k++){const i=L[k],i3=i*3,on=r===hover,kc=on?W[i]*.12:0;C[i3]=lerp(h.base[i3],.35,kc);C[i3+1]=lerp(h.base[i3+1],.35,kc);C[i3+2]=lerp(h.base[i3+2],.35,kc)}dirty=true}
+    if(dirty)g.attributes.color.needsUpdate=true}
+  lastHover=hover;
 }
 
-/* ---------- the glyph effects from day 12, floating over the picked part ---------- */
+/* ---------- the glyph effects from day 12, and the fog for a dull ache ---------- */
 function glyph(c,kind,x,y,s,col){c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.14);c.beginPath();
   switch(kind){
     case'dot':c.arc(x,y,s*.26,0,7);c.fill();break;
@@ -211,24 +319,124 @@ function glyph(c,kind,x,y,s,col){c.fillStyle=col;c.strokeStyle=col;c.lineWidth=M
     case'tri':c.moveTo(x,y-s*.34);c.lineTo(x+s*.3,y+s*.22);c.lineTo(x-s*.3,y+s*.22);c.closePath();c.fill();break;
     case'bowtie':c.moveTo(x-s*.34,y-s*.24);c.lineTo(x+s*.34,y+s*.24);c.lineTo(x+s*.34,y-s*.24);c.lineTo(x-s*.34,y+s*.24);c.closePath();c.fill();break;
     case'half':c.arc(x,y,s*.32,Math.PI,0);c.closePath();c.fill();break}}
-const V=new THREE.Vector3(),N=new THREE.Vector3(),camDir=new THREE.Vector3();
+const V=new THREE.Vector3(),N3=new THREE.Vector3(),camDir=new THREE.Vector3();
+function project(v){v.project(cam);return[(v.x*.5+.5)*fx.width,(-v.y*.5+.5)*fx.height]}
 function effects(t){
-  const w=fx.clientWidth,h=fx.clientHeight;fc.clearRect(0,0,fx.width,fx.height);if(!sel||!feel)return;
-  const f=FEELS[feel],col='rgb('+f.col.join(',')+')';
-  for(const s of SAMPLES[sel]){const m=meshes[s.hi],p=m.geometry.attributes.position,nn=m.geometry.attributes.normal;
-    V.set(p.getX(s.i),p.getY(s.i),p.getZ(s.i)).applyMatrix4(m.matrixWorld);N.set(nn.getX(s.i),nn.getY(s.i),nn.getZ(s.i)).transformDirection(m.matrixWorld);
-    camDir.copy(cam.position).sub(V).normalize();const facing=N.dot(camDir);if(facing<.15)continue;
-    // each glyph lifts off the surface, a little differently for each feeling
-    const lift=feel==='throbbing'?.06+.08*Math.pow(.5+.5*Math.sin(t*7.2+s.ph),2):feel==='stabbing'?(Math.sin(t*9+s.ph)>.6?.16:.04):feel==='burning'?.05+((t*.6+s.ph)%1)*.16:feel==='pressure'?.05+.03*Math.sin(t*1.6):.06+.03*Math.sin(t+s.ph);
-    V.addScaledVector(N,lift).project(cam);
-    const x=(V.x*.5+.5)*w,y=(-V.y*.5+.5)*h,size=(feel==='throbbing'?12+8*Math.pow(.5+.5*Math.sin(t*7.2),3):feel==='pressure'?13-3*Math.sin(t*1.6):14)*Math.min(1.4,w/700+.5);
+  fc.clearRect(0,0,fx.width,fx.height);
+  if(mode==='map'){mapLabels(t);return}
+  if(!sel||!feel)return;
+  const f=FEELS[feel],col='rgb('+f.col.join(',')+')',amp=.35+intensity()*.95;
+  for(const s of SAMPLES[sel]){const m=meshes[s.hi],h=H[s.hi];
+    V.set(h.basePos[s.i*3],h.basePos[s.i*3+1],h.basePos[s.i*3+2]).applyMatrix4(m.matrixWorld);N3.set(h.baseN[s.i*3],h.baseN[s.i*3+1],h.baseN[s.i*3+2]).transformDirection(m.matrixWorld);
+    camDir.copy(cam.position).sub(V).normalize();const facing=N3.dot(camDir);if(facing<.15)continue;
+    if(feel==='dull'){ // drifting fog banks instead of glyphs
+      V.addScaledVector(N3,.08+.04*Math.sin(t*.5+s.ph));const[x,y]=project(V),r=(60+30*Math.sin(t*.4+s.ph))*dpr*amp*.8;
+      const g=fc.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(200,206,222,'+(.22*facing).toFixed(3)+')');g.addColorStop(1,'rgba(200,206,222,0)');fc.fillStyle=g;fc.fillRect(x-r,y-r,r*2,r*2);continue}
+    const lift=feel==='throbbing'?.06+.1*heartbeat(t+s.ph*.02):feel==='stabbing'?(Math.sin(t*9+s.ph)>.6?.16:.04):feel==='burning'?.05+((t*.6+s.ph)%1)*.2:feel==='pressure'?.05+.03*Math.sin(t*1.6):.06;
+    V.addScaledVector(N3,lift);const[x,y]=project(V);
+    const size=(feel==='throbbing'?11+9*heartbeat(t):feel==='pressure'?13-3*Math.sin(t*1.6):14)*Math.min(1.4,fx.width/dpr/700+.5)*(.7+amp*.35);
     fc.globalAlpha=Math.min(1,facing*1.6)*(feel==='burning'?1-((t*.6+s.ph)%1)*.7:1);
-    glyph(fc,f.glyphs[s.g],x*dpr,y*dpr,size*dpr,col)}
+    glyph(fc,f.glyphs[s.g],x,y,size*dpr,col)}
   fc.globalAlpha=1;
 }
 
+/* ---------- the diary ---------- */
+const STORE='brainmap-diary';
+let D={entries:[]};try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&Array.isArray(s.entries))D=s}catch(e){}
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(D))}catch(e){}};
+const dayKey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const DAY=864e5,startOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const localInput=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
+$('when').value=localInput(new Date());
+$('sev').oninput=()=>{$('sevV').textContent=$('sev').value+'/10'};
+$('logBtn').onclick=()=>{if(!sel||!feel)return;const at=$('when').value?new Date($('when').value):new Date();
+  D.entries.push({id:Date.now().toString(36),at:at.toISOString(),region:sel,feel,sev:+$('sev').value});save();mapDirty=true;
+  toast('Logged. Open “My map” to see your pattern.');$('when').value=localInput(new Date())};
+function sampleMonth(){ // clearly marked practice data, so the map can be tried before there's a real month
+  const now=new Date(),E=[],pick=(a)=>a[Math.floor(Math.random()*a.length)];
+  const plan=[['frontL','throbbing',15,7],['frontL','throbbing',16,8],['top','pressure',20,5],['top','pressure',21,4],['backR','dull',9,4],['frontL','throbbing',14,6],['right','pressure',18,5],['top','pressure',22,6],['frontL','throbbing',17,7],['backR','dull',8,3],['frontR','stabbing',12,5],['top','pressure',19,5],['frontL','throbbing',15,8],['left','burning',13,4]];
+  plan.forEach((p,k)=>{const d=new Date(now-Math.round((29-k*2.1+Math.random()))*DAY);d.setHours(p[2],Math.floor(Math.random()*60),0,0);if(d>now)d.setTime(now-3600e3);E.push({id:'s'+k,at:d.toISOString(),region:p[0],feel:p[1],sev:p[3],sample:true})});
+  return E}
+$('sampleBtn').onclick=()=>{D.entries=D.entries.concat(sampleMonth());save();mapDirty=true;scrubMax();renderMap()};
+$('clearSample').onclick=()=>{if(D.entries.some(e=>e.sample))D.entries=D.entries.filter(e=>!e.sample);else D.entries=D.entries.concat(sampleMonth());save();mapDirty=true;scrubMax();renderMap()};
+
+/* heat map on the brain: each part glows by how often (and how badly) it has hurt, up to the day on the slider */
+let mapDirty=true,scrubDay=null,todayFlash=[];
+const RAMP=[[233,184,177],[246,201,106],[226,57,43],[122,16,32]];
+function ramp(x){x=Math.max(0,Math.min(1,x))*3;const i=Math.min(2,Math.floor(x)),f=x-i,a=RAMP[i],b=RAMP[i+1];return[lerp(a[0],b[0],f)/255,lerp(a[1],b[1],f)/255,lerp(a[2],b[2],f)/255]}
+function upto(){const first=firstDay();const lim=scrubDay==null?Infinity:+first+(scrubDay+1)*DAY;return D.entries.filter(e=>new Date(e.at)<lim)}
+function firstDay(){const ts=D.entries.map(e=>+startOf(e.at));return ts.length?new Date(Math.min(...ts)):startOf(new Date())}
+function heatByRegion(list){const h={};for(const r of ORDER)h[r]=0;for(const e of list)h[e.region]+=.5+e.sev/10;return h}
+function paintMap(t){
+  if(mode!=='map')return;
+  const flash=todayFlash.length;if(!mapDirty&&!flash)return;mapDirty=false;
+  const list=upto(),heat=heatByRegion(list),mx=Math.max(1.5,...Object.values(heat));
+  for(const[hi,h]of H.entries()){const g=meshes[hi].geometry,C=g.attributes.color.array,BC=h.base;
+    const tmp=new Float32Array(h.n);for(const r of ORDER){const W=h.W[r];if(!W||!heat[r])continue;const v=heat[r]/mx,pul=todayFlash.includes(r)?.25*(.5+.5*Math.sin(t*9)):0;
+      const L=h.list[r];for(let k=0;k<L.length;k++){const i=L[k];tmp[i]+=W[i]*(v+pul)}}
+    for(let i=0;i<h.n;i++){const i3=i*3,x=tmp[i];if(x<.005){C[i3]=BC[i3];C[i3+1]=BC[i3+1];C[i3+2]=BC[i3+2];continue}
+      const c=ramp(x),k=Math.min(1,x*2.2)*(1-h.groove[i]*.3);C[i3]=lerp(BC[i3],c[0],k);C[i3+1]=lerp(BC[i3+1],c[1],k);C[i3+2]=lerp(BC[i3+2],c[2],k)}
+    g.attributes.color.needsUpdate=true}
+}
+function mapLabels(t){
+  const list=upto(),cnt={};for(const e of list)cnt[e.region]=(cnt[e.region]||0)+1;
+  fc.font='700 '+(12*dpr)+'px Inter, sans-serif';fc.textAlign='center';fc.textBaseline='middle';
+  for(const r of ORDER){if(!cnt[r])continue;V.copy(CENTER[r]).applyMatrix4(brain.matrixWorld);N3.copy(CENTER[r]).normalize().transformDirection(brain.matrixWorld);
+    camDir.copy(cam.position).sub(V).normalize();const f=N3.dot(camDir);if(f<.2)continue;const[x,y]=project(V.clone());
+    const txt='×'+cnt[r],w=fc.measureText(txt).width+14*dpr;fc.globalAlpha=Math.min(1,f*1.8);
+    fc.fillStyle='rgba(29,27,25,.85)';fc.beginPath();fc.roundRect?fc.roundRect(x-w/2,y-11*dpr,w,22*dpr,11*dpr):fc.rect(x-w/2,y-11*dpr,w,22*dpr);fc.fill();fc.fillStyle='#fff';fc.fillText(txt,x,y+.5)}
+  fc.globalAlpha=1;
+}
+
+/* the panel for "My map" */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sleepBefore(dates){
+  let S=null;try{S=JSON.parse(localStorage.getItem('sleep-day22'))}catch(e){}
+  if(!S||!Array.isArray(S.nights))return null;const N=S.nights.filter(n=>n.type!=='nap'&&n.bed&&n.wake);if(N.length<3)return null;
+  const hrs={};for(const n of N){const k=dayKey(n.wake);hrs[k]=(hrs[k]||0)+(new Date(n.wake)-new Date(n.bed))/36e5}
+  const hd=new Set(dates),a=[],b=[];for(const k in hrs)(hd.has(k)?a:b).push(hrs[k]);
+  if(!a.length||!b.length)return null;const avg=x=>x.reduce((s,v)=>s+v,0)/x.length;return{on:avg(a),off:avg(b),n:a.length}}
+function renderMap(){
+  const all=D.entries.slice().sort((a,b)=>new Date(b.at)-new Date(a.at)),hasSample=all.some(e=>e.sample);
+  $('sampleBadge').hidden=!hasSample;$('clearSample').textContent=hasSample?'Remove the sample':'Add a sample month';
+  $('mapEmpty').hidden=all.length>0;$('mapFull').hidden=!all.length;$('replay').hidden=!all.length||mode!=='map';$('legend').hidden=!all.length||mode!=='map';
+  if(!all.length){$('mapSub').textContent='Every headache you log adds to this map.';return}
+  const list=upto();const by=(k)=>{const c={};for(const e of list)c[e[k]]=(c[e[k]]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+  const topR=by('region')[0],topF=by('feel')[0],avg=list.length?list.reduce((s,e)=>s+e.sev,0)/list.length:0;
+  $('mapSub').textContent=list.length?('Mostly '+(topR?PARTS[topR[0]].name.toLowerCase():'')+', usually '+(topF?FEELS[topF[0]].name.toLowerCase():'')+'.'):'Nothing logged up to this day yet.';
+  $('stats').innerHTML=`<div class="stat"><b>${list.length}</b><span>headaches logged</span></div><div class="stat"><b>${avg?avg.toFixed(1):'–'}</b><span>average, out of 10</span></div><div class="stat"><b>${topR?esc(PARTS[topR[0]].name):'–'}</b><span>most often here</span></div><div class="stat"><b>${topF?esc(FEELS[topF[0]].name):'–'}</b><span>most often feels</span></div>`;
+  const tod=[0,0,0,0],labels=['Morning','Afternoon','Evening','Night'];for(const e of list){const h=new Date(e.at).getHours();tod[h>=5&&h<12?0:h>=12&&h<17?1:h>=17&&h<22?2:3]++}
+  const tm=Math.max(1,...tod);$('tod').innerHTML=tod.map((v,i)=>`<div><span>${v||''}</span><i style="height:${Math.round(v/tm*62)}px"></i>${labels[i]}</div>`).join('');
+  const today=startOf(new Date());let dh='';for(let i=29;i>=0;i--){const d=new Date(+today-i*DAY),k=dayKey(d),es=list.filter(e=>dayKey(e.at)===k);
+    const e=es.sort((a,b)=>b.sev-a.sev)[0];dh+=`<span title="${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}${e?': '+esc(PARTS[e.region].name)+', '+esc(FEELS[e.feel].name.toLowerCase()):''}" style="${e?'background:rgb('+FEELS[e.feel].col.join(',')+');opacity:'+(.45+e.sev/18).toFixed(2):''}"></span>`}
+  $('days').innerHTML=dh;
+  const sl=sleepBefore([...new Set(list.map(e=>dayKey(e.at)))]);
+  $('sleep').innerHTML=sl?`On headache days you slept <b>${sl.on.toFixed(1)} h</b> the night before, compared with <b>${sl.off.toFixed(1)} h</b> on other days.`:'Log your sleep on Day 22 (Sleep) and this compares the night before each headache with your other nights.';
+  $('log').innerHTML=all.map(e=>`<li><span class="dot" style="background:rgb(${FEELS[e.feel].col.join(',')})"></span><span>${esc(PARTS[e.region].name)} · ${esc(FEELS[e.feel].name.toLowerCase())} · ${e.sev}/10${e.sample?' <span class="badge">Sample</span>':''}<small>${new Date(e.at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</small></span><button type="button" data-del="${esc(e.id)}" aria-label="Delete">×</button></li>`).join('');
+}
+$('log').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;D.entries=D.entries.filter(x=>x.id!==b.dataset.del);save();mapDirty=true;scrubMax();renderMap()};
+
+/* replay: the map fills in day by day */
+function span(){return Math.max(1,Math.round((+startOf(new Date())-+firstDay())/DAY))}
+function scrubMax(){const s=span();$('scrub').max=s;$('scrub').value=s;scrubDay=null;scrubLabel()}
+function scrubLabel(){const d=new Date(+firstDay()+(+$('scrub').value)*DAY);$('scrubD').textContent=scrubDay==null?'Up to today':d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+$('scrub').oninput=()=>{stopPlay();const v=+$('scrub').value;scrubDay=v>=+$('scrub').max?null:v;flashFor(v);mapDirty=true;scrubLabel();renderMap()};
+function flashFor(v){const k=dayKey(new Date(+firstDay()+v*DAY));todayFlash=D.entries.filter(e=>dayKey(e.at)===k).map(e=>e.region);if(todayFlash.length)tick(.5)}
+let playing=null;
+function stopPlay(){if(playing){clearInterval(playing);playing=null;$('playIcon').setAttribute('d','M7 4l14 8-14 8z')}}
+$('play').onclick=()=>{if(playing){stopPlay();return}audioOn();$('playIcon').setAttribute('d','M6 4h4v16H6zM14 4h4v16h-4z');let v=0;scrubDay=0;
+  playing=setInterval(()=>{$('scrub').value=v;scrubDay=v;flashFor(v);mapDirty=true;scrubLabel();renderMap();v++;if(v>+$('scrub').max){stopPlay();scrubDay=null;todayFlash=[];mapDirty=true;scrubLabel();renderMap()}},380)};
+
+/* ---------- modes ---------- */
+function setMode(m){mode=m;$('mNow').setAttribute('aria-pressed',m==='now');$('mMap').setAttribute('aria-pressed',m==='map');
+  $('nowPanel').hidden=m!=='now';$('mapPanel').hidden=m!=='map';stopPlay();todayFlash=[];
+  if(m==='map'){scrubMax();setSpin(false);rotT={x:.45,y:near(brain.rotation.y,-.5)}}
+  else{$('replay').hidden=true;$('legend').hidden=true}
+  mapDirty=true;lastHover=null;renderMap()}
+$('mNow').onclick=()=>setMode('now');$('mMap').onclick=()=>setMode('map');
+
 /* ---------- turning: drag, presets, and a slow spin ---------- */
-let dpr=1,rotT={x:.35,y:-.6},spin=true,drag=null,lastInteract=0;
+let dpr=1,rotT={x:.35,y:-.6},spin=true,drag=null;
 const VIEWS={front:{x:.15,y:0},top:{x:1.35,y:0},left:{x:.15,y:-1.57},right:{x:.15,y:1.57},back:{x:.15,y:3.14}};
 const FACE={frontL:{x:.25,y:-.45},frontR:{x:.25,y:.45},top:{x:1.2,y:0},left:{x:.1,y:-1.45},right:{x:.1,y:1.45},backL:{x:.35,y:-2.7},backR:{x:.35,y:2.7}};
 function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.position.z=r.width<r.height?7.4:5.6;cam.updateProjectionMatrix();fx.width=r.width*dpr;fx.height=r.height*dpr}
@@ -243,34 +451,45 @@ function pickAt(e){const r=gl.getBoundingClientRect();ptr.set((e.clientX-r.left)
 gl.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx:rotT.x,ry:rotT.y,moved:false};gl.setPointerCapture(e.pointerId);gl.classList.add('drag')});
 gl.addEventListener('pointermove',e=>{
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4){drag.moved=true;setSpin(false)}
-    rotT={x:Math.max(-.6,Math.min(1.5,drag.rx+dy*.008)),y:drag.ry+dx*.01};brain.rotation.x=rotT.x;brain.rotation.y=rotT.y;lastInteract=performance.now();return}
-  const id=pickAt(e);hover=id;const tag=$('tag');if(id){const r=stage.getBoundingClientRect();tag.style.left=(e.clientX-r.left)+'px';tag.style.top=(e.clientY-r.top)+'px';tag.textContent=PARTS[id].name;tag.style.opacity=1}else tag.style.opacity=0});
+    rotT={x:Math.max(-.6,Math.min(1.5,drag.rx+dy*.008)),y:drag.ry+dx*.01};brain.rotation.x=rotT.x;brain.rotation.y=rotT.y;return}
+  const id=pickAt(e);hover=id;const tag=$('tag');if(id){const r=stage.getBoundingClientRect();tag.style.left=(e.clientX-r.left)+'px';tag.style.top=(e.clientY-r.top)+'px';
+    const c=D.entries.filter(x=>x.region===id).length;tag.textContent=PARTS[id].name+(mode==='map'?' · '+c+(c===1?' time':' times'):'');tag.style.opacity=1}else tag.style.opacity=0});
 gl.addEventListener('pointerleave',()=>{hover=null;$('tag').style.opacity=0});
-gl.addEventListener('pointerup',e=>{gl.classList.remove('drag');if(drag&&!drag.moved){const id=pickAt(e);if(id)pick(id,false)}drag=null});
+gl.addEventListener('pointerup',e=>{gl.classList.remove('drag');if(drag&&!drag.moved){const id=pickAt(e);if(id){if(mode==='map')setMode('now');pick(id)}}drag=null});
 
-/* ---------- the panel ---------- */
-function pick(id,turn){sel=id;if(!feel)feel=null;setSpin(false);if(turn!==false){const f=FACE[id];rotT={x:f.x,y:near(brain.rotation.y,f.y)}}else{const f=FACE[id];rotT={x:f.x,y:near(brain.rotation.y,f.y)}}panel()}
+/* ---------- the "right now" panel ---------- */
+function pick(id){sel=id;setSpin(false);const f=FACE[id];rotT={x:f.x,y:near(brain.rotation.y,f.y)};audioOn();panel()}
 function panel(){
   $('parts').innerHTML=ORDER.map(k=>'<button type="button" class="chip" data-p="'+k+'" aria-pressed="'+(sel===k)+'">'+PARTS[k].name+'</button>').join('');
   if(!sel){$('detail').hidden=true;return}
   const p=PARTS[sel];$('eyebrow').textContent='It hurts here';$('name').textContent=p.name;$('sub').textContent=p.sub;$('detail').hidden=false;
   $('feel').innerHTML=Object.entries(FEELS).map(([k,v])=>'<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(feel===k)+'"><span class="dot" style="background:rgb('+v.col.join(',')+')"></span>'+v.name+'</button>').join('');
-  $('kind').textContent=feel?FEELS[feel].text:'Pick one and the brain shows it.';
+  $('kind').textContent=feel?FEELS[feel].text:'Pick one and the brain shows it.';$('sevBox').hidden=!feel;
   $('why').innerHTML=p.reasons.map(r=>'<li>'+r+'</li>').join('');$('help').textContent=p.help;
 }
 $('parts').onclick=e=>{const b=e.target.closest('[data-p]');if(b)pick(b.dataset.p)};
-$('feel').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;feel=feel===b.dataset.f?null:b.dataset.f;panel()};
-addEventListener('keydown',e=>{if(e.key==='ArrowRight'){pick(ORDER[(ORDER.indexOf(sel)+1)%7])}if(e.key==='ArrowLeft'){pick(ORDER[(ORDER.indexOf(sel)+6)%7])}});
+$('feel').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;feel=feel===b.dataset.f?null:b.dataset.f;audioOn();panel()};
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(mode!=='now')return;if(e.key==='ArrowRight')pick(ORDER[(ORDER.indexOf(sel)+1)%7]);if(e.key==='ArrowLeft')pick(ORDER[(ORDER.indexOf(sel)+6)%7])});
+let toastT;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2400)}
+
+/* ---------- sound: a heartbeat for throbbing, a soft tick on the replay ---------- */
+let ac=null,soundOn=true;
+function audioOn(){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function thump(){if(!ac||!soundOn||mode!=='now')return;const amp=.35+intensity()*.65;[0,.18].forEach((dt,k)=>{const t=ac.currentTime+dt,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(k?62:72,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((k?.18:.28)*amp,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.24)})}
+function tick(g){if(!ac||!soundOn)return;const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=880;gn.gain.setValueAtTime(.05*g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(gn);gn.connect(ac.destination);o.start(t);o.stop(t+.1)}
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);$('snd').textContent=soundOn?'Sound on':'Sound off';if(soundOn)audioOn()};
 
 /* ---------- loop ---------- */
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();
   if(spin&&!drag)rotT.y+=.004;
   if(!drag){brain.rotation.x+=(rotT.x-brain.rotation.x)*.08;brain.rotation.y+=(rotT.y-brain.rotation.y)*.08}
-  // a pressure headache squeezes the whole brain a little
-  const sq=sel&&feel==='pressure'?1-.025*(.5+.5*Math.sin(t*1.6)):1;brain.scale.set(sq,1,sq);
-  paint(t);renderer.render(scene,cam);brain.updateMatrixWorld();effects(t)}
-setTimeout(()=>{build();resize();panel();loop()},30);
+  const sq=mode==='now'&&sel&&feel==='pressure'?1-.025*(.35+intensity()*.95)*(.5+.5*Math.sin(t*1.6)):1;brain.scale.set(sq,1,sq);
+  deform(t);hoverTint();paintMap(t);renderer.render(scene,cam);brain.updateMatrixWorld();effects(t)}
+setTimeout(()=>{build();resize();panel();renderMap();loop()},30);
+function connect(){if(!(window.claude&&typeof window.claude.use==='function'))return false;$('back').href='https://claude.ai/artifact/8XtxNzRVg4mMWQh9EwK3sc';return true}
+if(!connect())addEventListener('load',()=>{if(!connect())setTimeout(connect,1500)});
 })();
 </script>
 </body>

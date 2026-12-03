@@ -3,8 +3,7 @@ window.BEST = [
   {
     title: "Brain map",
     from: 12,
-    what: "Now a real 3D brain grown from folds, not a flat drawing. Drag to turn it, tap where it hurts, and the glyphs from the original rise off that part, moving differently for throbbing, squeezing, stabbing, dull or burning pain.",
-    link: "best/brain/",
+    what: "The pain now changes the brain itself: throbbing pulses with a heartbeat, squeezing pinches the surface in, stabbing jabs spikes out, burning glows hot, a dull ache fogs the folds. Every headache I log builds a heat map of where my head usually hurts, which I can replay day by day next to my sleep.",    link: "best/brain/",
     cover: "best/brain/brain-cover.jpg"
   },
   {
