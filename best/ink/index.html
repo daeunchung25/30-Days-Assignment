@@ -64,6 +64,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair;touch-a
   <label class="sl">Current<input type="range" id="flow" min="0" max="100" value="40"></label>
   <span class="sep"></span>
   <button class="btn" id="pause" type="button" aria-pressed="false">Freeze</button>
+  <button class="btn" id="saveJpg" type="button" hidden>Save JPG</button>
   <button class="btn" id="clear" type="button">Clear</button>
   <button class="shoot" id="shoot" type="button" aria-label="Capture this scene" title="Capture (C)"></button>
 </div>
@@ -145,14 +146,25 @@ const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListene
 $('inks').innerHTML=INKS.map((k,i)=>'<button class="sw" type="button" data-i="'+i+'" aria-label="'+k.name+'" title="'+k.name+'" aria-pressed="'+(i===0)+'" style="background:'+(k.cols?'rgb('+k.cols[0].join(',')+')':'conic-gradient('+MIXED.map(c=>'rgb('+c.join(',')+')').join(',')+')')+'"></button>').join('');
 $('inks').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ink=+b.dataset.i;document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('clear').onclick=()=>{P=[];wx.fillStyle='#FFFFFF';wx.fillRect(0,0,W,H)};
-$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Frozen':'Freeze'};
-
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Frozen':'Freeze';$('saveJpg').hidden=!paused};
 /* ---------- capture: a snapshot of the water, kept as a little print on the side ---------- */
 const SAVE='ink-refined-shots';let shots=[];try{shots=JSON.parse(localStorage.getItem(SAVE))||[]}catch(e){}
 const store=()=>{for(;;){try{localStorage.setItem(SAVE,JSON.stringify(shots));return}catch(e){if(!shots.length)return;shots.pop()}}};
+function snap(S){
+  const c=document.createElement('canvas');c.width=Math.round(W*S);c.height=Math.round(H*S);const x=c.getContext('2d');
+  x.drawImage(water,0,0,c.width,c.height);x.setTransform(S,0,0,S,0,0);glass(x,W,H);return c;
+}
+/* full-size JPG of the frozen water, straight to Downloads */
+$('saveJpg').onclick=()=>{
+  const S=Math.max(1,Math.min(3,water.width/W)),c=snap(S);
+  c.toBlob(b=>{const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(b);
+    a.download='ink-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0')+'.jpg';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/jpeg',.92);
+  shutter();
+};
+addEventListener('keydown',e=>{if((e.key==='s'||e.key==='S')&&paused&&!e.target.matches('input')){e.preventDefault();$('saveJpg').click()}});
 function capture(){
-  const c=document.createElement('canvas'),S=Math.min(1,1600/W);c.width=Math.round(W*S);c.height=Math.round(H*S);const x=c.getContext('2d');
-  x.drawImage(water,0,0,c.width,c.height);x.setTransform(S,0,0,S,0,0);glass(x,W,H);
+  const c=snap(Math.min(1,1600/W));
   const url=c.toDataURL('image/jpeg',.86),n=(shots[0]?shots[0].n:0)+1;
   shots.unshift({n,url,at:Date.now()});if(shots.length>12)shots.length=12;store();strip();
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');shutter();
