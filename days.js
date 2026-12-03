@@ -229,5 +229,19 @@ window.DAYS = {
     notes: "Quick add understands things like “sunscreen 18000원 @oliveyoung !”. Groups by store, shows what’s left to buy against my budget, and copies the list back out as text for Notes.",
     link: "day-28/"
   },
+    29: {
+    title: "Ask me",
+    rating: 2,
+    need: "A journal that asks me one question about myself every day, in a text-message thread, so it feels like texting instead of writing a diary.",
+    notes: "30 questions, one a day, and then they come back, so I can compare what I said a month ago. Answering keeps a streak going like Duolingo, with reminders and a daily calendar alert.",
+    link: "day-29/"
+  },
+  30: {
+    title: "Fluted glass",
+    rating: 3,
+    need: "The last one is just design. Colorful shapes behind a panel of ribbed glass, like reeded-glass posters.",
+    notes: "Every rib is a tiny lens that squeezes and flips the strip behind it, so the shapes split into stripes and repeat. Drag them around, change the rib size and bend, turn the glass sideways, or hold Peek to see without it.",
+    link: "day-30/"
+  },
   
 };

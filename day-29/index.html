@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask me | Day 29 of 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F0EB;--paper:#FFFFFF;--ink:#1C1B19;--muted:#878279;--line:#E4E0D8;--them:#E9E6E0;--me:#3B5BFF;--meInk:#fff;--fire:#FF7A1A;--gold:#F5B82E;
+  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--paper:#1B1B1A;--ink:#F1EFEA;--muted:#9D978D;--line:#2D2C29;--them:#2A2926;--me:#5B78FF;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121211;--paper:#1B1B1A;--ink:#F1EFEA;--muted:#9D978D;--line:#2D2C29;--them:#2A2926;--me:#5B78FF;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter Tight","Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--me);outline-offset:2px}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+.app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.row1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row1 a{color:var(--muted);font-size:13px;text-decoration:none}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:20px}
+.who b{display:block;font-size:16px}
+.who small{color:var(--muted);font-size:12px}
+.streak{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px 5px 9px;cursor:pointer}
+.streak .f{font-size:20px;filter:grayscale(1);opacity:.5;transition:.3s}
+.streak.lit .f{filter:none;opacity:1}
+.week{display:flex;justify-content:space-between;gap:4px;margin-top:10px}
+.week div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.week i{display:block;margin:3px auto 0;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font-style:normal;line-height:22px;font-size:13px}
+.week .on i{background:var(--fire);border-color:var(--fire);color:#fff}
+.week .now i{border-color:var(--ink)}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.thread{flex:1;padding:14px 14px 140px;display:flex;flex-direction:column;gap:4px}
+.day{align-self:center;font-size:12px;color:var(--muted);margin:16px 0 6px;font-weight:600}
+.b{max-width:78%;padding:9px 14px;border-radius:20px;white-space:pre-wrap;word-wrap:break-word;animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.b.q{align-self:flex-start;background:var(--them);border-bottom-left-radius:6px}
+.b.q.big{font-family:"Instrument Serif",serif;font-size:24px;line-height:1.2;padding:12px 16px}
+.b.a{align-self:flex-end;background:var(--me);color:var(--meInk);border-bottom-right-radius:6px}
+.b.sys{align-self:flex-start;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px}
+.b.past{align-self:flex-end;background:transparent;border:1.5px dashed var(--line);color:var(--ink);border-bottom-right-radius:6px}
+.b.past small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px;font-weight:600}
+.time{font-size:11px;color:var(--muted);align-self:flex-end;margin:0 6px 4px}
+.cheer{align-self:center;text-align:center;margin:14px 0;padding:14px 18px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+.cheer .big{font-size:44px;line-height:1}
+.cheer b{display:block;font-size:20px;margin-top:4px}
+.cheer span{color:var(--muted);font-size:14px}
+.compose{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.compose form{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.compose textarea{flex:1;border:1px solid var(--line);background:var(--paper);border-radius:22px;padding:10px 16px;resize:none;max-height:180px;min-height:44px;line-height:1.4}
+.compose textarea:focus{outline:none;border-color:var(--me)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--me);color:#fff;font-size:20px;cursor:pointer;flex:none}
+.send:disabled{opacity:.35;cursor:default}
+.done{max-width:640px;margin:0 auto;text-align:center;color:var(--muted);font-size:14px;padding:6px}
+.list{padding:14px;display:grid;gap:10px;padding-bottom:60px}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.qcard h3{margin:0 0 4px;font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;line-height:1.2}
+.qcard .meta{font-size:12px;color:var(--muted)}
+.qcard .ans{display:grid;gap:8px;margin-top:10px}
+.qcard .ans div{border-left:3px solid var(--me);padding:2px 0 2px 10px;white-space:pre-wrap}
+.qcard .ans small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+.qcard.locked{opacity:.55}
+.settings{padding:14px;display:grid;gap:12px;padding-bottom:60px}
+.settings .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px}
+.settings h3{margin:0;font-size:15px}
+.settings p{margin:0;color:var(--muted);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;cursor:pointer;font-weight:600;justify-self:start}
+.btn.hot{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.settings input[type=time]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;width:130px}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.big3 b{display:block;font-size:28px;font-weight:800}
+.big3 span{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-120%);z-index:9;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:0 14px 30px -14px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.1);max-width:92vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast .av{width:30px;height:30px;font-size:15px}
+.toast b{display:block;font-size:13px}
+.toast span{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="row1">
+      <div class="who"><div class="av serif">?</div><div><b>Ask me</b><small id="sub">one question a day</small></div></div>
+      <div style="display:flex;gap:10px;align-items:center"><a id="back" href="../">Day 29</a><button class="streak" id="streakBtn" type="button" aria-label="Streak"><span class="f">🔥</span><span id="streak">0</span></button></div>
+    </div>
+    <div class="week" id="week" aria-label="This week"></div>
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-t="chat" aria-selected="true">Today</button><button type="button" role="tab" data-t="qs" aria-selected="false">Compare</button><button type="button" role="tab" data-t="set" aria-selected="false">Streak</button></div>
+  </header>
+
+  <main id="chat" class="thread" aria-live="polite"></main>
+  <main id="qs" class="list" hidden></main>
+  <main id="set" class="settings" hidden>
+    <div class="card"><div class="big3"><div><b id="s1">0</b><span>day streak</span></div><div><b id="s2">0</b><span>best streak</span></div><div><b id="s3">0</b><span>answers</span></div></div></div>
+    <div class="card">
+      <h3>Daily reminder</h3>
+      <p>Pick a time. While this page is open (even in another tab), you’ll get a notification at that time if you haven’t answered.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="time" id="remTime" value="21:00" aria-label="Reminder time"><button class="btn hot" id="notifyBtn" type="button">Turn on notifications</button></div>
+      <p id="notifyState"></p>
+    </div>
+    <div class="card">
+      <h3>Remind me on my phone</h3>
+      <p>Websites can’t buzz your phone when they’re closed. This adds a daily calendar event with an alert at your reminder time, so your phone nudges you every day.</p>
+      <button class="btn" id="icsBtn" type="button">Add daily reminder to calendar</button>
+    </div>
+    <div class="card">
+      <h3>How it works</h3>
+      <p>There are 30 questions. You get one a day, in order, and after 30 days the first one comes back. When you answer a question you’ve answered before, your past answers show up right after, so you can see how you changed.</p>
+      <button class="btn" id="exportBtn" type="button">Export all answers as text</button>
+    </div>
+  </main>
+</div>
+
+<div class="compose" id="compose">
+  <form id="form" autocomplete="off">
+    <textarea id="msg" rows="1" placeholder="Answer honestly…" aria-label="Your answer"></textarea>
+    <button class="send" id="send" type="submit" aria-label="Send" disabled>↑</button>
+  </form>
+  <p class="done" id="doneMsg" hidden></p>
+</div>
+<div class="toast" id="toast" role="status"><div class="av serif">?</div><div><b id="toastT"></b><span id="toastB"></span></div></div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q=[
+ 'What are two contradictory parts of my personality?',
+ 'What am I secretly insecure about?',
+ 'What do I take for granted?',
+ 'What do I imagine my life looking like at 35?',
+ 'What do I think will be my biggest regret?',
+ 'What am I constantly searching for in life?',
+ 'When do I feel most like myself?',
+ 'What is something I pretend not to care about?',
+ 'Who do I compare myself to, and why?',
+ 'What did I believe five years ago that I don’t anymore?',
+ 'What do I need more of right now?',
+ 'What am I avoiding?',
+ 'What would I do if no one would ever find out?',
+ 'What part of home do I carry with me?',
+ 'What makes me feel safe?',
+ 'What do people misunderstand about me?',
+ 'What am I proud of that I never say out loud?',
+ 'What is a habit I want to keep forever?',
+ 'What scares me about the future?',
+ 'What does a good day look like for me?',
+ 'Who do I miss?',
+ 'What do I want people to remember about me?',
+ 'What am I still angry about?',
+ 'What would 10-year-old me think of me now?',
+ 'What am I holding on to that I should let go?',
+ 'What do I keep putting off, and why?',
+ 'What kind of love do I want?',
+ 'What am I grateful for that I didn’t ask for?',
+ 'If I could change one thing about how I spend my days, what would it be?',
+ 'What do I actually want right now?'
+];
+const N=Q.length;
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const dayDiff=(a,b)=>Math.round((fromKey(b)-fromKey(a))/864e5);
+
+/* ---------- saved: { start, answers: { "2026-12-03": {q, text, at} }, best, remind } ---------- */
+const SAVE='askme-day29';
+let D={start:key(new Date()),answers:{},best:0,remind:'21:00',notify:false};
+try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.answers)D=Object.assign(D,s)}catch(e){}
+let docRef=null,dbT=null;
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(D))}catch(e){}if(docRef){clearTimeout(dbT);dbT=setTimeout(()=>docRef.set(D).catch(()=>{}),500)}}
+const today=()=>key(new Date());
+const qFor=k=>((dayDiff(D.start,k)%N)+N)%N;           // the question cycles every 30 days
+function streakFrom(k){let s=0,d=fromKey(k);while(D.answers[key(d)]){s++;d.setDate(d.getDate()-1)}return s}
+function streak(){const t=today();if(D.answers[t])return streakFrom(t);const y=fromKey(t);y.setDate(y.getDate()-1);return streakFrom(key(y))}
+const fmtDay=k=>{const d=dayDiff(k,today());return d===0?'Today':d===1?'Yesterday':fromKey(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:fromKey(k).getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+const clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+
+/* ---------- header: streak and the week dots ---------- */
+function header(){
+  const s=streak(),t=today();
+  $('streak').textContent=s;$('streakBtn').classList.toggle('lit',!!D.answers[t]);
+  const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  $('week').innerHTML=['M','T','W','T','F','S','S'].map((l,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=key(d);
+    return '<div class="'+(D.answers[k]?'on ':'')+(k===t?'now':'')+'">'+l+'<i>'+(D.answers[k]?'✓':'')+'</i></div>'}).join('');
+  $('sub').textContent=D.answers[t]?'answered today · see you tomorrow':'one question a day';
+  $('s1').textContent=s;$('s2').textContent=Math.max(D.best,s);$('s3').textContent=Object.keys(D.answers).length;
+}
+
+/* ---------- the thread: every day you answered, then today ---------- */
+function chat(){
+  const t=today(),keys=Object.keys(D.answers).filter(k=>k<t).sort().slice(-14);   // the last two weeks above today
+  let h='';
+  if(!keys.length&&!D.answers[t])h+='<div class="day">Welcome</div><div class="b q">Hi. I’ll ask you one question about yourself every day.</div><div class="b q">After 30 days the questions come back, and you’ll see what you said last time.</div>';
+  for(const k of keys){const a=D.answers[k];h+='<div class="day">'+fmtDay(k)+'</div><div class="b q">'+esc(Q[a.q])+'</div><div class="b a">'+esc(a.text)+'</div><div class="time">'+clock(a.at)+'</div>'}
+  const qi=qFor(t);
+  h+='<div class="day">Today · question '+(qi+1)+' of '+N+'</div><div class="b q big">'+esc(Q[qi])+'</div>';
+  const past=Object.entries(D.answers).filter(([k,a])=>a.q===qi&&k<t).sort((x,y)=>y[0]<x[0]?-1:1);
+  if(D.answers[t]){
+    const a=D.answers[t];h+='<div class="b a">'+esc(a.text)+'</div><div class="time">'+clock(a.at)+'</div>';
+    if(past.length){h+='<div class="b sys">You’ve answered this before:</div>'+past.map(([k,a])=>'<div class="b past"><small>'+fmtDay(k)+'</small>'+esc(a.text)+'</div>').join('')}
+    const s=streak();h+='<div class="cheer"><div class="big">🔥</div><b>'+s+(s===1?' day':' days')+'</b><span>'+(s===1?'You started a streak. Come back tomorrow.':s%7===0?'A full week more. Keep going.':'See you tomorrow.')+'</span></div>';
+  }else if(past.length)h+='<div class="b sys">You’ve answered this '+(past.length===1?'once':past.length+' times')+' before. Answer first, then you’ll see what you said.</div>';
+  $('chat').innerHTML=h;
+  const answered=!!D.answers[t];$('form').hidden=answered;$('doneMsg').hidden=!answered;
+  $('doneMsg').textContent=answered?'Done for today. A new question tomorrow.':'';
+  if(!$('chat').hidden)requestAnimationFrame(()=>scrollTo({top:document.body.scrollHeight}));
+}
+
+/* ---------- compare: every question with all your answers over time ---------- */
+function qs(){
+  const t=today(),by={};for(const[k,a]of Object.entries(D.answers))(by[a.q]=by[a.q]||[]).push([k,a]);
+  const order=[...Array(N).keys()].sort((a,b)=>(by[b]?.length||0)-(by[a]?.length||0)||a-b);
+  $('qs').innerHTML='<p style="color:var(--muted);margin:2px 4px;font-size:14px">Questions you’ve answered more than once are at the top, so you can read how your answers changed.</p>'+order.map(i=>{const arr=(by[i]||[]).sort((x,y)=>x[0]<y[0]?-1:1),
+    next=(()=>{for(let d=0;d<N;d++){const x=fromKey(t);x.setDate(x.getDate()+d);if(qFor(key(x))===i)return d}return 0})();
+    return '<article class="qcard'+(arr.length?'':' locked')+'"><h3>'+esc(Q[i])+'</h3><div class="meta">'+(arr.length?arr.length+(arr.length===1?' answer':' answers'):'Not answered yet')+' · '+(next===0?'today':next===1?'comes back tomorrow':'comes back in '+next+' days')+'</div>'
+      +(arr.length?'<div class="ans">'+arr.map(([k,a])=>'<div><small>'+fmtDay(k)+'</small>'+esc(a.text)+'</div>').join('')+'</div>':'')+'</article>'}).join('');
+}
+function all(){header();chat();if(!$('qs').hidden)qs()}
+
+/* ---------- sending ---------- */
+const msg=$('msg');
+msg.addEventListener('input',()=>{msg.style.height='auto';msg.style.height=Math.min(180,msg.scrollHeight)+'px';$('send').disabled=!msg.value.trim()});
+msg.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}});
+$('form').addEventListener('submit',e=>{e.preventDefault();const text=msg.value.trim();if(!text)return;const t=today();
+  D.answers[t]={q:qFor(t),text,at:Date.now()};D.best=Math.max(D.best,streak());msg.value='';msg.style.height='';$('send').disabled=true;save();all();if(navigator.vibrate)navigator.vibrate([10,40,10])});
+
+/* ---------- tabs ---------- */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('.tabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['chat','qs','set'].forEach(id=>$(id).hidden=id!==b.dataset.t);$('compose').hidden=b.dataset.t!=='chat';
+  if(b.dataset.t==='qs')qs();if(b.dataset.t==='chat')chat();scrollTo({top:0})};
+$('streakBtn').onclick=()=>document.querySelector('[data-t=set]').click();
+
+/* ---------- reminders: a notification at your time while the page is open, and an in-page nudge ---------- */
+$('remTime').value=D.remind;
+$('remTime').addEventListener('change',()=>{D.remind=$('remTime').value||'21:00';save();paintNotify()});
+function paintNotify(){const p=('Notification' in window)?Notification.permission:'unsupported';
+  $('notifyState').textContent=p==='granted'&&D.notify?'On. You’ll get a nudge at '+fmtTime(D.remind)+' if you haven’t answered.':p==='denied'?'Notifications are blocked for this site. Turn them on in your browser settings.':p==='unsupported'?'This browser doesn’t support notifications. Use the calendar reminder below.':'';
+  $('notifyBtn').textContent=p==='granted'&&D.notify?'Notifications on':'Turn on notifications'}
+const fmtTime=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')};
+$('notifyBtn').onclick=async()=>{if(!('Notification' in window))return paintNotify();const r=await Notification.requestPermission();D.notify=r==='granted';save();paintNotify();
+  if(r==='granted')new Notification('Ask me',{body:'Reminders are on. See you at '+fmtTime(D.remind)+'.'})};
+function nudge(title,body){$('toastT').textContent=title;$('toastB').textContent=body;$('toast').classList.add('show');clearTimeout(nudge.t);nudge.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+let lastNotified=null;
+setInterval(()=>{const t=today(),now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(D.answers[t]||lastNotified===t||hm<D.remind)return;lastNotified=t;const s=streak(),body=s?'Answer today to keep your '+s+'-day streak 🔥':'Today’s question is waiting.';
+  if(D.notify&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('Ask me',{body:Q[qFor(t)]+'\n'+body})}catch(e){}}
+  nudge('Ask me',body);all()},20000);
+// opening the page late in the day with a streak at risk
+setTimeout(()=>{const t=today(),s=streak();if(!D.answers[t]&&s>0)nudge(s+'-day streak on the line','Answer today’s question to keep it going 🔥')},900);
+
+/* ---------- calendar reminder that repeats every day ---------- */
+$('icsBtn').onclick=()=>{const[h,m]=D.remind.split(':'),d=new Date(),st=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'T'+h+m+'00';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ask me//EN','BEGIN:VEVENT','UID:askme-daily@30days','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+st,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Ask me: answer today’s question','DESCRIPTION:Keep your streak going: '+location.href.split('#')[0],'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Answer today’s question','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='ask-me-reminder.ics';document.body.appendChild(a);a.click();a.remove()};
+$('exportBtn').onclick=()=>{const by={};for(const[k,a]of Object.entries(D.answers))(by[a.q]=by[a.q]||[]).push([k,a]);
+  const t=Object.keys(by).map(Number).sort((a,b)=>a-b).map(i=>Q[i]+'\n'+by[i].sort((x,y)=>x[0]<y[0]?-1:1).map(([k,a])=>'  '+k+': '+a.text.replace(/\n/g,'\n    ')).join('\n')).join('\n\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='ask-me-answers.txt';document.body.appendChild(a);a.click();a.remove()};
+
+// a new day starts while the page is open
+let shown=today();setInterval(()=>{if(today()!==shown){shown=today();all()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)all()});
+all();paintNotify();
+function connect(){
+  if(docRef||!(window.claude&&typeof window.claude.use==='function'))return false;
+  $('back').href='https://claude.ai/artifact/8XtxNzRVg4mMWQh9EwK3sc';
+  (async()=>{try{const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+    docRef=db.doc('data/users/'+id+'/askme');const snap=await docRef.get();
+    if(snap.exists){const d=snap.data();if(d&&d.answers){D=Object.assign(D,d);try{localStorage.setItem(SAVE,JSON.stringify(D))}catch(e){}all();paintNotify()}}else if(Object.keys(D.answers).length)docRef.set(D).catch(()=>{})}catch(e){docRef=null}})();
+  return true;
+}
+if(!connect())addEventListener('load',()=>{if(!connect())setTimeout(connect,1500)});
+})();
+</script>
+</body>
+</html>
