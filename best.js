@@ -13,5 +13,12 @@ window.BEST = [
     what: "I can now control how much ink falls, how far it spreads and how strong the current is, freeze the water, and capture a scene with a shutter. Each capture is kept as a small print I can save.",
     link: "best/ink/",
     cover: "best/ink/ink-cover.jpg"
+  },
+  {
+    title: "Asked Again",
+    from: 29,
+    what: "The question-a-day journal, now a real website instead of a prototype. One question a day, and each comes back about six months later. Nothing hints it’s a repeat until I answer, then my past answers appear. Streaks, freezes, real reminders and a daily calendar alert.",
+    link: "best/diary/",
+    cover: "best/diary/diary-cover.jpg"
   }
 ];
