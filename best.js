@@ -9,8 +9,7 @@ window.BEST = [
   {
     title: "Ink",
     from: 26,
-    what: "Rebuilt as a real fluid simulation running on the graphics card. Ink drops bloom, sink and curl into threads, colors mix like real dye, and I can stir the water with my hand. I control the ink amount, spread, curl and current, then freeze it and capture the scene as a print or a full-size JPG.",    link: "best/ink/",
-    cover: "best/ink/ink-cover.jpg"
+    what: "Rebuilt as a real fluid simulation, then turned into hydro dipping. I drop and stir inks until the pattern is right, and it becomes a film on the water. I dip a vase, mug, ball, phone case or helmet through it, choosing the angle, depth, base coat and finish, and the film wraps around the object, stretching on the steep sides like the real process.",    cover: "best/ink/ink-cover.jpg"
   },
   {
     title: "Asked Again",

@@ -52,6 +52,25 @@ body.stir canvas#cv:active{cursor:grabbing}
 .view .row{display:flex;gap:8px}
 .view .btn{background:#fff;text-decoration:none}
 .view p{color:#fff;opacity:.7;font-size:13px;margin:0}
+.dipbtn{border:0;background:linear-gradient(135deg,#2E5BFF,#C21E7A 60%,#F0961A);color:#fff;border-radius:999px;padding:9px 15px;font:700 13px "Inter",sans-serif;cursor:pointer;box-shadow:0 6px 16px -8px rgba(80,20,90,.6)}
+.studio{position:fixed;inset:0;z-index:8;background:radial-gradient(ellipse at 50% 35%,#FFFFFF,#E6EAE8 75%);display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.studio canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.studio .glwrap{position:relative;min-height:0}
+.studio .msg{position:absolute;left:0;right:0;top:18px;text-align:center;font-size:14px;color:#4A5552;pointer-events:none}
+.studio .side{background:rgba(255,255,255,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-left:1px solid rgba(0,0,0,.07);padding:22px 20px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.studio h2{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:34px;margin:0;line-height:1}
+.studio .sub{margin:-8px 0 0;font-size:13px;color:#6A7470;line-height:1.45}
+.studio h3{margin:0 0 7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6A7470}
+.studio .chips{display:flex;flex-wrap:wrap;gap:6px}
+.studio .chips button{border:1px solid rgba(0,0,0,.12);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px "Inter",sans-serif;cursor:pointer;color:#1C2422;display:flex;align-items:center;gap:6px}
+.studio .chips button[aria-pressed="true"]{background:#1C2422;color:#fff;border-color:#1C2422}
+.studio .chips i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.studio input[type=range]{width:100%;accent-color:#1C2422}
+.studio .go{border:0;background:#1C2422;color:#fff;border-radius:999px;padding:13px;font:700 15px "Inter",sans-serif;cursor:pointer}
+.studio .go:disabled{opacity:.35;cursor:default}
+.studio .row2{display:flex;gap:8px}
+.studio .row2 .btn{flex:1;background:#fff;border:1px solid rgba(0,0,0,.12);text-align:center}
+@media (max-width:760px){.studio{grid-template-columns:1fr;grid-template-rows:56vh auto}.studio .side{border-left:0;border-top:1px solid rgba(0,0,0,.07)}}
 .hint{position:fixed;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;opacity:.55;pointer-events:none;z-index:2;transition:opacity .6s;padding:0 20px}
 .nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:15px;color:#555;z-index:1}
 @media (max-width:760px){.sep{display:none}.sl input{width:84px}.strip{top:auto;bottom:calc(190px + env(safe-area-inset-bottom,0px));flex-direction:row;max-width:calc(100vw - 28px);overflow-x:auto}.strip button{width:64px}}
@@ -76,6 +95,7 @@ body.stir canvas#cv:active{cursor:grabbing}
   <button class="btn" id="pause" type="button" aria-pressed="false">Freeze</button>
   <button class="btn" id="saveJpg" type="button" hidden>Save JPG</button>
   <button class="btn" id="clear" type="button">Drain</button>
+  <button class="dipbtn" id="dipOpen" type="button" title="Hydro dip an object in this ink (H)">Hydro dip</button>
   <button class="shoot" id="shoot" type="button" aria-label="Capture this scene" title="Capture (C)"></button>
 </div>
 <div class="view" id="view" hidden role="dialog" aria-label="Captured scene">
@@ -83,6 +103,22 @@ body.stir canvas#cv:active{cursor:grabbing}
   <div class="row"><a class="btn" id="dl" download="ink.jpg">Save image</a><button class="btn" id="del" type="button">Delete</button><button class="btn" id="close" type="button">Close</button></div>
   <p>Saved captures stay here on this device.</p>
 </div>
+<div class="studio" id="studio" hidden role="dialog" aria-label="Hydro dip studio">
+  <div class="glwrap"><canvas id="dipGl" aria-label="An object above the ink film. Drag to choose where it goes in, then dip it. After dipping, drag to turn it."></canvas><p class="msg" id="dipMsg"></p></div>
+  <div class="side">
+    <h2>Hydro dip</h2>
+    <p class="sub">The ink you made floats on the water as a film. Dip an object through it and the film wraps around it, stretching on the steep sides like real hydro dipping.</p>
+    <div><h3>Object</h3><div class="chips" id="dObj"></div></div>
+    <div><h3>Base coat</h3><div class="chips" id="dBase"></div></div>
+    <div><h3>Finish</h3><div class="chips" id="dFin"></div></div>
+    <div><h3>Angle <span id="dTiltV"></span></h3><input type="range" id="dTilt" min="0" max="80" value="25" aria-label="Dip angle"></div>
+    <div><h3>How deep <span id="dDepthV"></span></h3><input type="range" id="dDepth" min="30" max="100" value="100" aria-label="How deep"></div>
+    <button class="go" id="dGo" type="button">Dip it</button>
+    <div class="row2"><button class="btn" id="dAgain" type="button">Reset</button><button class="btn" id="dSave" type="button">Save image</button></div>
+    <div class="row2"><button class="btn" id="dBack" type="button">← Make new ink</button></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -261,7 +297,7 @@ function capture(){
   shots.unshift({n,url,at:Date.now()});if(shots.length>12)shots.length=12;store();strip();
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');shutter();
 }
-function strip(){$('strip').innerHTML=shots.map((s,i)=>'<button type="button" data-s="'+i+'" style="--r:'+((s.n%3-1)*2.4)+'deg" aria-label="Capture '+s.n+'"><img src="'+s.url+'" alt=""><div class="lbl">No. '+s.n+'</div></button>').join('')}
+function strip(){$('strip').innerHTML=shots.map((s,i)=>'<button type="button" data-s="'+i+'" style="--r:'+((s.n%3-1)*2.4)+'deg" aria-label="Capture '+s.n+'"><img src="'+s.url+'" alt=""><div class="lbl">'+(s.dip?'Dip · '+s.dip:'No. '+s.n)+'</div></button>').join('')}
 let open=-1;
 $('strip').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;open=+b.dataset.s;const s=shots[open];
   $('viewImg').src=s.url;$('dl').href=s.url;$('dl').download='ink-'+s.n+'.jpg';
@@ -273,6 +309,7 @@ addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key
   if(k==='c')capture();if(e.key===' '){e.preventDefault();$('pause').click()}
   if(k==='s'){if(paused){e.preventDefault();$('saveJpg').click()}else setTool('stir')}
   if(k==='d')setTool('drop');if(e.key==='Escape')$('view').hidden=true});
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(!$('studio').hidden){if(e.key==='Escape')$('studio').hidden=true;e.stopImmediatePropagation();return}if(e.key.toLowerCase()==='h')openStudio()},true);
 
 /* ---------- sound ---------- */
 let ac=null;
@@ -280,6 +317,126 @@ function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)(
 function shutter(){if(!audio())return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.08,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.25;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start(t)}
 function plip(){if(tool!=='drop'||!audio())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';const f=700+Math.random()*500;
   o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*2.2,t+.07);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.16)}
+
+/* ---------- hydro dip: the ink becomes a film on the water, and an object is dipped through it ---------- */
+const DIP={objects:{vase:'Vase',mug:'Mug',ball:'Ball',phone:'Phone case',helmet:'Helmet'},bases:{white:['White','#F4F4F2'],black:['Black','#26282B'],silver:['Silver','#C7CBD0'],blush:['Blush','#F1CFC8']},fins:{gloss:'Gloss',matte:'Matte'}};
+let dip=null;
+function dipInit(){
+  if(dip)return dip;if(!window.THREE){toast2('Could not load the 3D studio');return null}
+  const c=$('dipGl'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,100);cam.position.set(0,4.4,7.2);
+  // the ink film: a plane of water with the pattern on it
+  const film=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false}));film.rotation.x=-Math.PI/2;scene.add(film);
+  const tank=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xBFD3D2,transparent:true,opacity:.35}));tank.rotation.x=-Math.PI/2;tank.position.y=-.01;scene.add(tank);
+  const mat=new THREE.ShaderMaterial({uniforms:{uTex:{value:null},uDip:{value:new THREE.Matrix3()},uLevel:{value:-99},uOff:{value:new THREE.Vector2()},uSize:{value:new THREE.Vector2(6,4)},uBase:{value:new THREE.Color('#F4F4F2')},uGloss:{value:1}},
+    vertexShader:`uniform mat3 uDip;varying vec3 vPd,vN,vV;void main(){vPd=uDip*position;vec4 mv=modelViewMatrix*vec4(position,1.);vV=-mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D uTex;uniform float uLevel,uGloss;uniform vec2 uOff,uSize;uniform vec3 uBase;varying vec3 vPd,vN,vV;
+      void main(){vec3 col=uBase;float cov=step(vPd.y,uLevel);
+        vec2 uv=(vPd.xz+uOff)/uSize+.5;vec3 ink=texture2D(uTex,vec2(uv.x,1.-uv.y)).rgb;
+        vec3 film=clamp(ink/vec3(.957,.968,.962),0.,1.);
+        float outside=step(1.,max(abs(uv.x-.5),abs(uv.y-.5))*2.);film=mix(film,vec3(1.),outside);
+        float ink_=clamp((1.-dot(film,vec3(.333)))*1.7,0.,.85);col=mix(col,mix(col*film,film,ink_),cov);
+        col*=1.-.18*cov*(1.-smoothstep(0.,.025,uLevel-vPd.y));
+        vec3 N=normalize(vN),V=normalize(vV),L=normalize(vec3(.45,.8,.55)),L2=normalize(vec3(-.6,.2,.4));
+        if(!gl_FrontFacing)N=-N;
+        float d=max(dot(N,L),0.),d2=max(dot(N,L2),0.),hemi=.5+.5*N.y;
+        vec3 lit=col*(.32+.22*hemi+.62*d+.18*d2);
+        vec3 H=normalize(L+V);float sp=pow(max(dot(N,H),0.),mix(10.,120.,uGloss))*mix(.06,.75,uGloss);
+        float fr=pow(1.-max(dot(N,V),0.),3.)*mix(.05,.35,uGloss);
+        gl_FragColor=vec4(lit+sp+fr,1.);}`,side:THREE.DoubleSide});
+  const holder=new THREE.Group();scene.add(holder);
+  dip={r,scene,cam,film,tank,mat,holder,mesh:null,obj:'vase',base:'white',fin:'gloss',phase:'ready',t0:0,objY:2.4,pos:new THREE.Vector2(0,0),q:new THREE.Quaternion(),minY:-1,maxY:1,rot:{x:0,y:0},dragging:null,spin:0};
+  function size(){const w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  dip.size=size;addEventListener('resize',()=>{if(!$('studio').hidden)size()});
+  // drag: before dipping it moves the object over the film; after, it turns the object
+  const ray=new THREE.Raycaster(),pp=new THREE.Vector2(),hit=new THREE.Vector3(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);dip.dragging={x:e.clientX,y:e.clientY,rx:dip.rot.x,ry:dip.rot.y}});
+  c.addEventListener('pointermove',e=>{if(!dip.dragging)return;
+    if(dip.phase==='ready'){const b=c.getBoundingClientRect();pp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pp,cam);
+      if(ray.ray.intersectPlane(plane,hit)){const sx=Math.max(0,dip.film.scale.x/2-.9),sz=Math.max(0,dip.film.scale.y/2-.9);dip.pos.set(Math.max(-sx,Math.min(sx,hit.x)),Math.max(-sz,Math.min(sz,hit.z)));dip.mat.uniforms.uOff.value.copy(dip.pos)}}
+    else if(dip.phase==='show'){dip.rot.y=dip.dragging.ry+(e.clientX-dip.dragging.x)*.01;dip.rot.x=Math.max(-1.2,Math.min(1.2,dip.dragging.rx+(e.clientY-dip.dragging.y)*.008))}});
+  c.addEventListener('pointerup',()=>{if(dip.phase==='show'&&dip.dragging)dip.rot.y+=dip.spinT||0;dip.dragging=null});
+  (function loop(){requestAnimationFrame(loop);if($('studio').hidden)return;dipFrame(performance.now()/1000)})();
+  return dip;
+}
+function lathe(pts,seg){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg||128)}
+function mergeGeo(list){ // a small merge, so the object is one mesh
+  const parts=list.map(g=>g.index?g.toNonIndexed():g);let n=0;parts.forEach(g=>n+=g.attributes.position.count);
+  const pos=new Float32Array(n*3);let o=0;parts.forEach(g=>{pos.set(g.attributes.position.array,o);o+=g.attributes.position.array.length});
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(pos,3));return out}
+function makeGeo(kind){
+  let g;
+  if(kind==='vase'){const pts=[];for(let i=0;i<=60;i++){const t=i/60,y=-1.15+t*2.3,r=.08+.62*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.05)),.9)*(1-.35*t)+.18*Math.exp(-Math.pow((t-.93)/.05,2));pts.push([i===0?.001:Math.max(.02,r),y])}g=lathe(pts)}
+  else if(kind==='mug'){g=lathe([[0.001,-.8],[.62,-.8],[.66,-.75],[.68,.7],[.7,.8],[.62,.8],[.6,-.65],[0.001,-.65]]);
+    const h=new THREE.TorusGeometry(.32,.08,24,64,Math.PI*1.2);h.rotateZ(-Math.PI*.6);h.translate(.72,0,0);g=mergeGeo([g,h])}
+  else if(kind==='ball')g=new THREE.SphereGeometry(.95,128,96);
+  else if(kind==='phone'){const w=.72,h=1.45,rr=.16,sh=new THREE.Shape();sh.moveTo(-w+rr,-h);sh.lineTo(w-rr,-h);sh.quadraticCurveTo(w,-h,w,-h+rr);sh.lineTo(w,h-rr);sh.quadraticCurveTo(w,h,w-rr,h);sh.lineTo(-w+rr,h);sh.quadraticCurveTo(-w,h,-w,h-rr);sh.lineTo(-w,-h+rr);sh.quadraticCurveTo(-w,-h,-w+rr,-h);
+    g=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:8,curveSegments:24});g.translate(0,0,-.06);g.rotateX(-Math.PI/2)} // lying flat, back facing down into the ink
+  else{g=new THREE.SphereGeometry(1,128,64,0,Math.PI*2,0,Math.PI*.55);g.scale(1,.95,1.12);const b=new THREE.TorusGeometry(.98,.05,16,128);b.rotateX(Math.PI/2);b.scale(1,1.12,1);b.translate(0,.3,0);g=mergeGeo([g,b]);g.translate(0,-.35,0)}
+  g.computeVertexNormals();return g}
+function setObject(kind){
+  const d=dip;d.obj=kind;if(d.mesh){d.holder.remove(d.mesh);d.mesh.geometry.dispose()}
+  d.mesh=new THREE.Mesh(makeGeo(kind),d.mat);d.holder.add(d.mesh);resetDip();chips()}
+function resetDip(){const d=dip;d.phase='ready';d.mat.uniforms.uLevel.value=-99;d.objY=2.4;d.film.material.opacity=.9;d.film.visible=d.tank.visible=true;d.rot={x:0,y:0};d.mat.uniforms.uOff.value.copy(d.pos);setTilt();$('dGo').disabled=false;msg('Drag to choose where it goes into the ink. Then press “Dip it”.')}
+function setTilt(){const d=dip,a=+$('dTilt').value*Math.PI/180*(d.obj==='phone'?.25:1);d.q.setFromEuler(new THREE.Euler(a,d.spin||0,a*.3));
+  const m=new THREE.Matrix4().makeRotationFromQuaternion(d.q);d.mat.uniforms.uDip.value.setFromMatrix4(m);
+  // how far the object reaches down and up at this angle
+  const p=d.mesh.geometry.attributes.position,v=new THREE.Vector3();let lo=1e9,hi=-1e9;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyQuaternion(d.q);lo=Math.min(lo,v.y);hi=Math.max(hi,v.y)}d.minY=lo;d.maxY=hi;
+  $('dTiltV').textContent=$('dTilt').value+'°'}
+function msg(t){$('dipMsg').textContent=t}
+function chips(){const d=dip;
+  $('dObj').innerHTML=Object.entries(DIP.objects).map(([k,v])=>`<button type="button" data-o="${k}" aria-pressed="${d.obj===k}">${v}</button>`).join('');
+  $('dBase').innerHTML=Object.entries(DIP.bases).map(([k,v])=>`<button type="button" data-b="${k}" aria-pressed="${d.base===k}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('');
+  $('dFin').innerHTML=Object.entries(DIP.fins).map(([k,v])=>`<button type="button" data-f="${k}" aria-pressed="${d.fin===k}">${v}</button>`).join('');
+  $('dDepthV').textContent=$('dDepth').value+'%'}
+$('dObj').onclick=e=>{const b=e.target.closest('[data-o]');if(b)setObject(b.dataset.o)};
+$('dBase').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;dip.base=b.dataset.b;dip.mat.uniforms.uBase.value.set(DIP.bases[dip.base][1]);chips()};
+$('dFin').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;dip.fin=b.dataset.f;dip.mat.uniforms.uGloss.value=dip.fin==='gloss'?1:0;chips()};
+$('dTilt').oninput=()=>{if(dip&&dip.phase==='ready')setTilt();else $('dTiltV').textContent=$('dTilt').value+'°'};
+$('dDepth').oninput=()=>chips();
+$('dGo').onclick=()=>{if(!dip||dip.phase!=='ready')return;dip.phase='down';dip.t0=performance.now()/1000;$('dGo').disabled=true;msg('');splash()};
+$('dAgain').onclick=()=>{dip.spin=Math.random()*Math.PI*2;resetDip()};
+$('dBack').onclick=()=>{$('studio').hidden=true};
+$('dSave').onclick=()=>{const url=$('dipGl').toDataURL('image/png'),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');
+  const g=x.createRadialGradient(c.width/2,c.height*.4,0,c.width/2,c.height*.4,c.width*.7);g.addColorStop(0,'#FFFFFF');g.addColorStop(1,'#E6EAE8');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0);
+  const s=Math.min(1,1600/c.width),t=document.createElement('canvas');t.width=c.width*s;t.height=c.height*s;t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+  const n=(shots[0]?shots[0].n:0)+1;shots.unshift({n,url:t.toDataURL('image/jpeg',.88),at:Date.now(),dip:DIP.objects[dip.obj]});if(shots.length>12)shots.length=12;store();strip();
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='hydro-dip-'+dip.obj+'-'+stamp()+'.png';document.body.appendChild(a);a.click();a.remove();shutter()};img.src=url};
+function openStudio(){
+  if(!window.THREE){toast2('The 3D studio needs an internet connection to load');return}
+  if(!paused)$('pause').click();
+  $('studio').hidden=false;const d=dipInit();if(!d)return;d.size();
+  // the ink as it is right now becomes the film
+  const shot=snap(1600),tex=new THREE.CanvasTexture(shot);tex.anisotropy=8;
+  const aspect=shot.width/shot.height,H=4.6,W=H*aspect;d.film.scale.set(W,H,1);d.tank.scale.set(W*1.03,H*1.03,1);
+  if(d.film.material.map)d.film.material.map.dispose();d.film.material.map=tex;d.film.material.needsUpdate=true;
+  d.mat.uniforms.uTex.value=tex;d.mat.uniforms.uSize.value.set(W,H);
+  if(!d.mesh)setObject(d.obj);else{resetDip();chips()}
+}
+$('dipOpen').onclick=openStudio;
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function dipFrame(t){
+  const d=dip,u=d.mat.uniforms,e=t-d.t0;
+  const camTarget=new THREE.Vector3(0,.75,0),camPos=new THREE.Vector3(0,5.6,9.4);
+  if(d.phase==='ready'){d.objY=2.3+Math.sin(t*1.6)*.06;d.holder.quaternion.copy(d.q);d.holder.position.set(d.pos.x,d.objY,d.pos.y)}
+  else if(d.phase==='down'){const k=Math.min(1,e/1.8),depth=+$('dDepth').value/100,bottom=-(d.minY+depth*(d.maxY-d.minY));
+    d.objY=2.3+(bottom-2.3)*ease(k);d.holder.position.set(d.pos.x,d.objY,d.pos.y);u.uLevel.value=Math.max(u.uLevel.value,-d.objY);
+    if(k>=1){d.phase='up';d.t0=t;plopDip()}}
+  else if(d.phase==='up'){const k=Math.min(1,e/1.1);d.objY+=(1.4-d.objY)*.08;d.holder.position.set(d.pos.x,d.objY,d.pos.y);d.film.material.opacity=.9-.65*k;
+    if(k>=1){d.phase='show';d.t0=t;d.spinT=0;msg('Drag to turn it. Save it, or reset to dip again.')}}
+  else{ // show: it turns upright, the water fades away, and it slowly spins
+    const k=Math.min(1,e/1.2);if(!d.dragging)d.spinT=(d.spinT||0)+.006;
+    const qShow=new THREE.Quaternion().setFromEuler(new THREE.Euler(d.rot.x+(d.obj==='phone'?-1.35:0),d.rot.y+(d.dragging?0:d.spinT),0));
+    d.holder.quaternion.copy(d.q).slerp(qShow,ease(k));d.holder.position.lerp(new THREE.Vector3(0,.35,0),.08);
+    d.film.material.opacity=Math.max(0,.25*(1-k));d.film.visible=d.tank.visible=k<1;camPos.set(0,1.4,5.6);camTarget.set(0,.3,0)}
+  d.cam.position.lerp(camPos,.06);if(!d.camT)d.camT=camTarget.clone();d.camT.lerp(camTarget,.06);d.cam.lookAt(d.camT);
+  d.r.render(d.scene,d.cam);
+}
+function splash(){if(!audio())return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.pow(1-i/dd.length,2);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(300,t+.6);g.gain.setValueAtTime(.0001,t+.9);g.gain.exponentialRampToValueAtTime(.12,t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);
+  s.buffer=b;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t+.9)}
+function plopDip(){if(!audio())return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(140,t+.2);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)}
+let t2T;function toast2(m){const h=$('hint');h.textContent=m;h.style.opacity=.8;clearTimeout(t2T);t2T=setTimeout(()=>h.style.opacity=0,2600)}
 
 strip();
 // a few first drops so the tank isn't empty
