@@ -224,8 +224,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 function renderBest(){
   const B=window.BEST||[];let h='';
   for(let i=0;i<5;i++){const b=B[i],no=String(i+1).padStart(2,'0');
-    if(b)h+='<li><a class="pick" href="'+esc(b.link)+'"><div class="cover">'+(b.cover?'<img src="'+esc(b.cover)+'" alt="" loading="lazy">':'')+'<span class="no">'+no+'</span></div><div class="body"><span class="from">From day '+b.from+(days[b.from]&&days[b.from].title&&days[b.from].title!==b.title?' · '+esc(days[b.from].title):'')+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.what)+'</p><span class="go">Open →</span></div></a></li>';
-    else h+='<li><div class="pick soon" aria-label="Refined pick '+(i+1)+', coming soon"><div class="cover">'+no+'</div><div class="body"><span class="from">Coming</span><h3>&nbsp;</h3></div></div></li>';}
+    if(b)h+='<li><a class="pick" href="'+esc(b.link)+'"><div class="cover">'+(b.cover?'<img src="'+esc(b.cover)+'" alt="" loading="lazy">':'')+(b.live===false?'':'<iframe src="'+esc(b.link)+'" title="Live preview of '+esc(b.title)+'" loading="lazy" tabindex="-1" aria-hidden="true" onload="this.classList.add(\'on\')"></iframe>')+'<span class="no">'+no+'</span>'+(b.live===false?'':'<span class="live">Live</span>')+'</div><div class="body"><span class="from">From day '+b.from+(days[b.from]&&days[b.from].title&&days[b.from].title!==b.title?' · '+esc(days[b.from].title):'')+'</span><h3>'+esc(b.title)+'</h3><p>'+esc(b.what)+'</p><span class="go">Open →</span></div></a></li>';    else h+='<li><div class="pick soon" aria-label="Refined pick '+(i+1)+', coming soon"><div class="cover">'+no+'</div><div class="body"><span class="from">Coming</span><h3>&nbsp;</h3></div></div></li>';}
   document.getElementById('picks').innerHTML=h;
 }
 render();renderBest();
