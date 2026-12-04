@@ -29,8 +29,7 @@ window.BEST = [
   {
     title: "Paper Diorama",
     from: 25,
-    what: "The paper scene became a diorama I build and keep. I cut my own layers, plant trees, houses and birds that sit between the layers, and let the day pass until the house windows light up at night. Paper and scissor sounds, crickets after dark, and it saves as a postcard.",
-    link: "best/paper/",
+    what: "The paper scene became two dioramas of two places, Home and Here, that I build and keep. Layers cast real shadows that stretch as the sun sets, the paper glows at its edges at dusk, and the city windows light up at night. Then Print to build turns it into sheets I can cut out and stack into a real paper diorama.",    link: "best/paper/",
     cover: "best/paper/paper-cover.jpg"
   }
 ];

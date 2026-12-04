@@ -22,8 +22,8 @@ button{font:inherit;color:inherit}
 .top a:hover{opacity:1}
 .title{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:30px;line-height:1}
 .saved{font-size:12px;opacity:.5;min-width:90px;text-align:right}
-.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 16px 14px;perspective:1400px}
-.stage{position:relative;width:min(540px,88vw,calc((100dvh - 230px)*.8));aspect-ratio:4/5;border-radius:6px;overflow:hidden;transform-style:preserve-3d;
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 16px 12px;perspective:1400px}
+.stage{position:relative;width:min(540px,88vw,calc((100dvh - 270px)*.8));aspect-ratio:4/5;border-radius:6px;overflow:hidden;transform-style:preserve-3d;
   box-shadow:0 30px 60px -30px rgba(40,25,10,.55),0 2px 0 rgba(0,0,0,.04);will-change:transform;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage.cutting,.stage.placing{cursor:crosshair}
 .layer{position:absolute;inset:-7%;width:114%;height:114%;will-change:transform;pointer-events:none}
@@ -47,6 +47,12 @@ button{font:inherit;color:inherit}
 .t:disabled{opacity:.35;cursor:default}
 .t.only{padding:0;width:36px;justify-content:center}
 #snd[aria-pressed]{background:none;color:#2B2520}#snd[aria-pressed="false"]{opacity:.5}
+.places{display:flex;justify-content:center;align-items:center;gap:6px;padding:0 16px}
+.places .tabs{display:flex;background:rgba(255,255,255,.55);border-radius:999px;padding:3px;box-shadow:0 6px 18px -12px rgba(40,25,10,.5)}
+.places .tabs button{border:0;background:none;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:600;cursor:pointer;color:#2B2520}
+.places .tabs button[aria-pressed="true"]{background:#2B2520;color:#FBF7F0}
+.places .ren{border:0;background:none;font-size:12px;opacity:.6;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.places input{border:1px solid rgba(43,37,32,.25);border-radius:999px;padding:6px 12px;font-size:13px;width:140px;background:#fff;color:#2B2520}
 .hint{text-align:center;font-size:13px;opacity:.62;margin:2px 16px 18px;line-height:1.5;min-height:20px}
 
 /* postcard */
@@ -67,6 +73,7 @@ button{font:inherit;color:inherit}
   <span class="title">Paper Diorama</span>
   <span class="saved" id="saved">Saved</span>
 </div>
+<div class="places" id="places"></div>
 <div class="wrap"><div class="stage" id="stage" role="application" aria-label="A cut-paper diorama. Drag the sun, tap a hill to change its paper, cut new layers, and place trees, houses and birds."></div></div>
 <div class="bar">
   <div class="grp" role="group" aria-label="Make">
@@ -80,6 +87,7 @@ button{font:inherit;color:inherit}
     <button class="t" id="time" type="button" aria-pressed="false" title="Let the day pass (T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11"/></svg><span class="lbl">Let time pass</span></button>
     <button class="t only" id="undo" type="button" title="Undo (Cmd+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="t only" id="snd" type="button" aria-pressed="true" title="Sound" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    <button class="t" id="print" type="button" title="Print the layers and build it for real"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span class="lbl">Print to build</span></button>
     <button class="t" id="card" type="button" title="Make a postcard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M14 9h4M14 12h4M6 9h5v6H6z"/></svg><span class="lbl">Postcard</span></button>
     <button class="t" id="again" type="button" title="Start a new scene"><span class="lbl" style="display:inline">New</span></button>
   </div>
@@ -114,27 +122,37 @@ const SAVE='paper-diorama-refined';
 let D=null,S=null,mode='look',lastPal=-1;
 
 /* ---------- edges ---------- */
-function edgeFromPoints(pts){
+function edgeFromPoints(pts,sharp){
   let d='M-40,'+(VB.h+40)+' L-40,'+pts[0][1].toFixed(1)+' L'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
-  for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];d+=' Q'+p[0].toFixed(1)+','+p[1].toFixed(1)+' '+((p[0]+q[0])/2).toFixed(1)+','+((p[1]+q[1])/2).toFixed(1)}
+  if(sharp)for(let k=1;k<pts.length;k++)d+=' L'+pts[k][0].toFixed(1)+','+pts[k][1].toFixed(1);
+  else for(let k=1;k<pts.length;k++){const p=pts[k-1],q=pts[k];d+=' Q'+p[0].toFixed(1)+','+p[1].toFixed(1)+' '+((p[0]+q[0])/2).toFixed(1)+','+((p[1]+q[1])/2).toFixed(1)}
   const last=pts[pts.length-1];d+=' L'+last[0].toFixed(1)+','+last[1].toFixed(1)+' L'+(VB.w+40)+','+last[1].toFixed(1)+' L'+(VB.w+40)+','+(VB.h+40)+' Z';return d}
 function edge(style,base,amp){
   const pts=[],ph=rnd()*10,ph2=rnd()*10,f=.012+rnd()*.01;
+  if(style==='city'){ // a skyline: flat roofs, a few towers and spires
+    let x=-30;const wins=[];
+    while(x<VB.w+30){const w=14+rnd()*28,tall=rnd()<.25,h=base-amp*(.3+rnd()*.9)-(tall?amp*.9:0);
+      pts.push([x,h]);if(tall&&rnd()<.5){pts.push([x+w*.42,h],[x+w*.5,h-amp*.5],[x+w*.58,h])}pts.push([x+w,h]);
+      for(let wy=h+6;wy<base+40;wy+=9)for(let wx=x+4;wx<x+w-5;wx+=7)if(rnd()<.32)wins.push([+wx.toFixed(1),+wy.toFixed(1)]);
+      x+=w+(rnd()<.3?2:0);if(rnd()<.3)pts.push([x,base+10])}
+    return{d:edgeFromPoints(pts,true),wins}}
   if(style==='mountains'){let x=-20;while(x<VB.w+40){const peak=rnd()<.5;pts.push([x,base-(peak?amp*(.6+rnd()*.7):amp*rnd()*.25)]);x+=30+rnd()*50}}
   else for(let x=-20;x<=VB.w+20;x+=10){let y=base+Math.sin(x*f+ph)*amp+Math.sin(x*f*2.3+ph2)*amp*.35;if(style==='waves')y+=Math.sin(x*.06+ph)*amp*.25;pts.push([x,y])}
   return edgeFromPoints(pts)}
 
 /* ---------- a new scene, as plain data so it can be saved ---------- */
-function generate(){
+function generate(want){
   let pi;do{pi=Math.floor(rnd()*PALETTES.length)}while(pi===lastPal);lastPal=pi;
-  const style=['hills','mountains','waves'][Math.floor(rnd()*3)],P=PALETTES[pi];
+  const style=want||['hills','mountains','waves'][Math.floor(rnd()*3)],P=PALETTES[pi];
   const stars=[];for(let i=0;i<50;i++)stars.push([+(rnd()*400).toFixed(0),+(rnd()*300).toFixed(0),+(rnd()*1.4+.4).toFixed(1),+(.4+rnd()*.6).toFixed(2)]);
   const clouds=[];for(let i=0;i<2+Math.floor(rnd()*2);i++)clouds.push([+(rnd()*360).toFixed(0),+(70+rnd()*140).toFixed(0),+(50+rnd()*60).toFixed(0),+(14+rnd()*8).toFixed(0)]);
-  const land=P.layers.map((c,i)=>({d:edge(style,230+i*48+rnd()*12,(style==='mountains'?38:20)+rnd()*16-i*2),ci:i,depth:+(.3+i*.17).toFixed(2)}));
-  return {pi,sun:{x:100+rnd()*200,y:110+rnd()*60,r:34+rnd()*18},stars,clouds,land,arch:rnd()<.5,stickers:[],history:[],made:Date.now()};
+  const land=P.layers.map((c,i)=>{
+    if(style==='city'&&i>0&&i<4){const e=edge('city',250+i*55+rnd()*10,60-i*8);return{d:e.d,wins:e.wins,ci:i,depth:+(.3+i*.17).toFixed(2)}}
+    return{d:edge(style==='city'?(i===0?'hills':'waves'):style,230+i*48+rnd()*12,(style==='mountains'?38:20)+rnd()*16-i*2),ci:i,depth:+(.3+i*.17).toFixed(2)}});
+  return {style,pi,sun:{x:100+rnd()*200,y:110+rnd()*60,r:34+rnd()*18},stars,clouds,land,arch:rnd()<.5,stickers:[],history:[],made:Date.now()};
 }
 
-const SHADOW='<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="-3" stdDeviation="5" flood-color="#2a1a10" flood-opacity=".28"/></filter><filter id="sd" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1a0f08" flood-opacity=".32"/></filter><filter id="ss" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1a0f08" flood-opacity=".35"/></filter><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>';
+const SHADOW='<filter id="sh" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow class="rim" dx="0" dy="-1.2" stdDeviation="1.2" flood-color="#FFB36B" flood-opacity="0" result="r"/><feDropShadow class="cast" in="r" dx="0" dy="-3" stdDeviation="5" flood-color="#2a1a10" flood-opacity=".28"/></filter><filter id="sd" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1a0f08" flood-opacity=".32"/></filter><filter id="ss" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1a0f08" flood-opacity=".35"/></filter><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>';
 function layerDiv(depth,inner,extra){const d=document.createElement('div');d.className='layer';d.dataset.depth=depth;if(extra)d.style.cssText=extra;
   d.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+VB.w+' '+VB.h+'" preserveAspectRatio="none" aria-hidden="true"><defs>'+SHADOW+'</defs>'+inner+'</svg>';return d}
 
@@ -157,7 +175,8 @@ function render(animate){
 }
 function refreshLayers(){S.layers=[...$('stage').querySelectorAll('.layer')].map(el=>({el,depth:+el.dataset.depth}))}
 function addLandEl(l){
-  const div=layerDiv(l.depth,'<path class="hit land" d="'+l.d+'" filter="url(#sh)"/><g class="stk"></g>');
+  const wins=(l.wins||[]).map(w=>'<rect class="win cwin" x="'+w[0]+'" y="'+w[1]+'" width="3" height="4"/>').join('');
+  const div=layerDiv(l.depth,'<path class="hit land" d="'+l.d+'" filter="url(#sh)"/>'+wins+'<g class="stk"></g>');
   const item={div,path:div.querySelector('path'),g:div.querySelector('.stk'),data:l};S.land.push(item);
   if(S.frame)S.frame.before(div);else $('stage').appendChild(div);return item}
 
@@ -165,7 +184,7 @@ function addLandEl(l){
 function stickerSVG(type){
   if(type==='pine')return '<polygon data-c="#4F7A55" points="0,-34 10,-18 6,-18 14,-4 -14,-4 -6,-18 -10,-18"/><rect data-c="#7A5236" x="-2" y="-5" width="4" height="7"/>';
   if(type==='tree')return '<rect data-c="#7A5236" x="-2" y="-10" width="4" height="12"/><circle data-c="#7FA176" cy="-21" r="12"/><circle data-c="#93B489" cx="-4" cy="-24" r="5" opacity=".6"/>';
-  if(type==='house')return '<rect data-c="#F4EBDD" x="-12" y="-18" width="24" height="18"/><polygon data-c="roof" points="-16,-17 0,-31 16,-17"/><circle class="glow" cx="0" cy="-9.5" r="9" fill="#FFC86B" opacity="0" filter="url(#glow)"/><rect class="win" x="-4.5" y="-13" width="9" height="7"/><rect data-c="#8A6A55" x="5" y="-8" width="4" height="8"/>';
+  if(type==='house')return '<rect data-c="#F4EBDD" x="-12" y="-18" width="24" height="18"/><polygon data-c="roof" points="-16,-17 0,-31 16,-17"/><circle class="glow" cx="0" cy="-9.5" r="16" fill="#FFC86B" opacity="0" filter="url(#glow)"/><rect class="win" x="-4.5" y="-13" width="9" height="7"/><rect data-c="#8A6A55" x="5" y="-8" width="4" height="8"/>';
   return '<path class="wing" d="M-10,0 Q-5,-7 0,0 Q5,-7 10,0" fill="none" stroke="#2B2520" stroke-width="2.2" stroke-linecap="round"><animate attributeName="d" dur="'+(0.7+rnd()*.5).toFixed(2)+'s" repeatCount="indefinite" values="M-10,0 Q-5,-7 0,0 Q5,-7 10,0;M-10,-3 Q-5,2 0,0 Q5,2 10,-3;M-10,0 Q-5,-7 0,0 Q5,-7 10,0"/></path>';
 }
 function stickerEl(s){
@@ -186,10 +205,15 @@ function paintTime(){
   $('stars').setAttribute('opacity',clamp((k-.35)/.5,0,1).toFixed(2));
   const sunC=mix(P.sun,'#FFB36B',Math.min(1,k*1.6));
   for(const id of['sun','halo']){const el=$(id);el.setAttribute('cx',s.x.toFixed(1));el.setAttribute('cy',s.y.toFixed(1));el.setAttribute('r',(id==='sun'?s.r:s.r*1.6).toFixed(1));el.setAttribute('fill',sunC)}
-  S.land.forEach((l,i)=>{const dim=k*(.35+i*.06);l.path.setAttribute('fill',mix(P.layers[l.data.ci%P.layers.length],NIGHT.land,dim));
+  // light: shadows fall away from the sun and stretch as it sets; at dusk the paper edges glow where the light comes through
+  const sx=(s.x-200)/200,len=3+k*10,dusk=Math.max(0,1-Math.abs(k-.48)/.3),night=clamp((k-.7)/.3,0,1);
+  document.querySelectorAll('filter[id="sh"] .cast').forEach(f=>{f.setAttribute('dx',(-sx*len*.9).toFixed(2));f.setAttribute('dy',(-(2.2+k*3.5)).toFixed(2));f.setAttribute('stdDeviation',(4+k*4).toFixed(1));f.setAttribute('flood-opacity',(.24+dusk*.16-night*.1).toFixed(2))});
+  document.querySelectorAll('filter[id="sh"] .rim').forEach(f=>{f.setAttribute('flood-color',sunC);f.setAttribute('flood-opacity',(dusk*.95).toFixed(2));f.setAttribute('dx',(sx*.8).toFixed(2));f.setAttribute('dy',(-1.4-dusk).toFixed(2))});
+  S.land.forEach((l,i)=>{const dim=k*(.35+i*.06),back=dusk*Math.max(0,.18-i*.03);l.path.setAttribute('fill',mix(mix(P.layers[l.data.ci%P.layers.length],sunC,back),NIGHT.land,dim));
     l.g.querySelectorAll('[data-c]').forEach(el=>{const c=el.dataset.c==='roof'?P.layers[(l.data.ci+2)%P.layers.length]:el.dataset.c;el.setAttribute('fill',mix(c,NIGHT.land,dim*.9))})});
   const lit=clamp((k-.45)/.25,0,1);
   document.querySelectorAll('.win').forEach(w=>w.setAttribute('fill',mix('#5E4E44','#FFD27A',lit)));
+  document.querySelectorAll('.cwin').forEach((w,i)=>{w.setAttribute('fill','#FFD27A');w.setAttribute('opacity',(lit*((i*7919)%10<7?.95:0)).toFixed(2))});
   document.querySelectorAll('.glow').forEach(g=>g.setAttribute('opacity',(lit*.85).toFixed(2)));
   document.querySelectorAll('.wing').forEach(w=>w.setAttribute('stroke',mix('#2B2520','#D9D3E8',k)));
   document.querySelectorAll('.cloud').forEach(c=>c.setAttribute('fill',mix('#FFFFFF','#6C6A9C',k)));
@@ -199,9 +223,34 @@ function paintTime(){
 
 /* ---------- saving ---------- */
 let saveT;
-function persist(){clearTimeout(saveT);$('saved').textContent='Saving…';saveT=setTimeout(()=>{
-  try{localStorage.setItem(SAVE,JSON.stringify({...D,stickers:D.stickers.map(({el,...s})=>s)}));$('saved').textContent='Saved'}catch(e){$('saved').textContent='Not saved'}},350)}
-function load(){try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.land&&s.land.length&&PALETTES[s.pi]){lastPal=s.pi;s.stickers=s.stickers||[];s.history=s.history||[];return s}}catch(e){}return null}
+const SAVE2='paper-diorama-places';
+let PL={cur:'home',names:{home:'Home',here:'Here'},scenes:{}};
+const clean=sc=>({...sc,stickers:(sc.stickers||[]).map(({el,...x})=>x)});
+function persist(){clearTimeout(saveT);$('saved').textContent='Saving…';PL.scenes[PL.cur]=D;saveT=setTimeout(()=>{
+  try{const out={cur:PL.cur,names:PL.names,scenes:{}};for(const k in PL.scenes)out.scenes[k]=clean(PL.scenes[k]);localStorage.setItem(SAVE2,JSON.stringify(out));$('saved').textContent='Saved'}catch(e){$('saved').textContent='Not saved'}},350)}
+const okScene=s=>s&&s.land&&s.land.length&&PALETTES[s.pi];
+function prep(s){s.stickers=s.stickers||[];s.history=s.history||[];return s}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(SAVE2));if(s&&s.scenes){PL={cur:s.cur||'home',names:Object.assign({home:'Home',here:'Here'},s.names),scenes:{}};for(const k in s.scenes)if(okScene(s.scenes[k]))PL.scenes[k]=prep(s.scenes[k])}}catch(e){}
+  // the first version kept one scene: it becomes "Home"
+  if(!PL.scenes.home){try{const o=JSON.parse(localStorage.getItem(SAVE));if(okScene(o))PL.scenes.home=prep(o)}catch(e){}}
+  if(!PL.scenes.home)PL.scenes.home=generate();
+  if(!PL.scenes.here)PL.scenes.here=generate('city');
+  if(!PL.scenes[PL.cur])PL.cur='home';
+  lastPal=PL.scenes[PL.cur].pi;return PL.scenes[PL.cur]}
+let renaming=false;
+function placesUI(){
+  const n=PL.names,c=PL.cur;
+  $('places').innerHTML='<div class="tabs" role="group" aria-label="Place">'+['home','here'].map(k=>'<button type="button" data-pl="'+k+'" aria-pressed="'+(c===k)+'">'+esc(n[k])+'</button>').join('')+'</div>'+
+    (renaming?'<input id="plName" maxlength="24" aria-label="Name this place" value="'+esc(n[c])+'">':'<button class="ren" id="plRen" type="button">Rename</button>');
+  if(renaming){const i=$('plName');i.focus();i.select();const done=()=>{const v=i.value.trim();if(v)PL.names[c]=v;renaming=false;persist();placesUI()};i.onkeydown=e=>{if(e.key==='Enter')done();if(e.key==='Escape'){renaming=false;placesUI()}};i.onblur=done}
+  else $('plRen').onclick=()=>{renaming=true;placesUI()};
+}
+const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+$('places').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b||b.dataset.pl===PL.cur)return;
+  PL.scenes[PL.cur]=D;PL.cur=b.dataset.pl;D=PL.scenes[PL.cur];lastPal=D.pi;stopTime();setMode('look');
+  // the old place's layers drop away and the new one rises in
+  const st=$('stage');st.animate([{opacity:1,transform:st.style.transform+' translateY(0)'},{opacity:0,transform:st.style.transform+' translateY(20px)'}],{duration:220,easing:'ease-in'}).onfinish=()=>{render(true);rustle(1);persist()};placesUI()});
 
 /* ---------- modes ---------- */
 const HINTS={
@@ -321,14 +370,54 @@ async function postcard(){
   x.restore();
   x.strokeStyle='rgba(43,37,32,.12)';x.lineWidth=2;x.strokeRect(pad,pad,W,H);
   await document.fonts.ready;
-  x.fillStyle='#2B2520';x.font='italic 54px "Instrument Serif", Georgia, serif';x.textBaseline='alphabetic';x.fillText('Paper Diorama',pad,H+pad+76);
+  x.fillStyle='#2B2520';x.font='italic 54px "Instrument Serif", Georgia, serif';x.textBaseline='alphabetic';x.fillText(PL.names[PL.cur],pad,H+pad+76);
   x.font='600 22px Inter, system-ui, sans-serif';x.fillStyle='rgba(43,37,32,.6)';x.textAlign='right';
   x.fillText(timeWord(nightK())+' · '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}),pad+W,H+pad+72);
   return c.toDataURL('image/png');
 }
 $('card').onclick=async()=>{stopTime();$('card').disabled=true;try{const url=await postcard();$('cardImg').src=url;$('cardSave').href=url;
-  $('cardSave').download='paper-diorama-'+new Date().toISOString().slice(0,10)+'.png';$('modal').hidden=false;rustle(1)}catch(e){toast('Could not make the postcard')}$('card').disabled=false};
+  $('cardSave').download='paper-'+PL.names[PL.cur].toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+new Date().toISOString().slice(0,10)+'.png';$('modal').hidden=false;rustle(1)}catch(e){toast('Could not make the postcard')}$('card').disabled=false};
 $('cardClose').onclick=()=>$('modal').hidden=true;$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+
+/* ---------- print to build: every layer on its own sheet, to cut out and stack into a real diorama ---------- */
+function printHTML(){
+  const P=PALETTES[D.pi],name=esc(PL.names[PL.cur]),L=D.land,n=L.length,total=n+2;
+  const fill=(svg,ci)=>svg.replace(/<circle class="glow"[^>]*\/>/,'').replace(/<animate[^>]*\/>/g,'').replace(/class="win"/,'fill="#F2B84B"')
+    .replace(/data-c="([^"]+)"/g,(m,c)=>'fill="'+(c==='roof'?P.layers[(ci+2)%P.layers.length]:c)+'"');
+  const stk=(li,ci)=>D.stickers.filter(x=>x.li===li).map(x=>'<g transform="translate('+x.x.toFixed(1)+','+x.y.toFixed(1)+') scale('+(x.flip?-x.s:x.s).toFixed(2)+','+x.s.toFixed(2)+')">'+fill(stickerSVG(x.type),ci)+'</g>').join('');
+  const svg=inner=>'<svg viewBox="-8 -8 416 516" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="box"><rect width="400" height="500"/></clipPath></defs>'+inner+'</svg>';
+  const cut='stroke="#2B2520" stroke-width="1.4" stroke-dasharray="7 5" fill="none"';
+  const sheet=(no,title,note,body)=>'<section class="sheet"><header><b>'+no+'</b><span>'+title+'</span><em>'+note+'</em></header>'+body+'<footer>'+name+' · Paper Diorama · print at 100%, no scaling</footer></section>';
+  let pages='';
+  // 1: how to build it
+  const side=Array.from({length:total},(_,i)=>'<rect x="'+(20+i*26)+'" y="'+(20+(i===0?0:i===total-1?0:Math.min(60,i*12)))+'" width="5" height="'+(i===0||i===total-1?150:150-Math.min(60,i*12))+'" fill="'+(i===0?P.sky[1]:i===total-1?P.frame:P.layers[(i-1)%P.layers.length])+'" stroke="#2B2520" stroke-width=".8"/><text x="'+(22+i*26)+'" y="190" font-size="11" text-anchor="middle" font-family="sans-serif">'+(i+1)+'</text>').join('');
+  pages+='<section class="sheet intro"><h1>'+name+'</h1><p class="lede">Your paper diorama, ready to build for real. '+total+' sheets, stacked from back to front with a little space between each one.</p>'+
+    '<h2>You need</h2><p>Card stock or thick paper, scissors or a craft knife, glue, and the spacer strips on the last sheet.</p>'+
+    '<h2>Build it</h2><ol><li>Print every sheet at 100% (no “fit to page”).</li><li>Cut each layer along the <b>dashed line</b>. Layer 1 (the sky) stays a full rectangle.</li><li>Cut the window out of the frame, the last layer.</li><li>Fold the spacer strips into small square tubes and glue them closed.</li><li>Glue spacers to the bottom corners of layer 1, then glue layer 2 on top. Repeat, back to front, until the frame is on.</li><li>Light it from behind with a phone flashlight to make a lightbox.</li></ol>'+
+    '<h2>Seen from the side</h2><svg viewBox="0 0 '+(40+total*26)+' 200" class="sideview">'+side+'</svg><p class="small">1 is the back. '+total+' is the frame at the front.</p></section>';
+  // 2: the sky, with sun, clouds and birds
+  pages+=sheet(1,'Sky','Back layer · keep it a full rectangle',svg('<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.sky[0]+'"/><stop offset="1" stop-color="'+P.sky[1]+'"/></linearGradient></defs><rect width="400" height="500" fill="url(#sk)"/><circle cx="'+D.sun.x.toFixed(1)+'" cy="'+D.sun.y.toFixed(1)+'" r="'+D.sun.r.toFixed(1)+'" fill="'+P.sun+'" stroke="rgba(0,0,0,.08)"/>'+
+    D.clouds.map(c=>'<rect x="'+c[0]+'" y="'+c[1]+'" width="'+c[2]+'" height="'+c[3]+'" rx="10" fill="#fff" stroke="rgba(0,0,0,.1)"/>').join('')+stk(-1,0)+'<rect width="400" height="500" '+cut+'/>'));
+  // 3…: each land layer, back to front
+  L.forEach((l,i)=>{const col=P.layers[l.ci%P.layers.length];
+    const wins=(l.wins||[]).map(w=>'<rect x="'+w[0]+'" y="'+w[1]+'" width="3" height="4" fill="#5E4E44"/>').join('');
+    pages+=sheet(i+2,'Layer '+(i+2)+' of '+total,i===0?'Farthest back':i===n-1?'Nearest the front':'',svg('<clipPath id="lc'+i+'"><path d="'+l.d+'"/></clipPath><g clip-path="url(#box)"><path d="'+l.d+'" fill="'+col+'"/>'+wins+stk(i,l.ci)+'<path d="'+l.d+'" '+cut+'/></g><g clip-path="url(#lc'+i+')"><rect width="400" height="500" '+cut+' stroke-width="2.8"/></g>'))});
+  // the frame
+  const hole=D.arch?'M70,470 L70,170 A130,130 0 0 1 330,170 L330,470 Z':'M200,85 a150,150 0 1,0 0.1,0 Z';
+  pages+=sheet(total,'Frame','Front · cut out the window',svg('<path fill-rule="evenodd" d="M0,0 H400 V500 H0 Z '+hole+'" fill="'+P.frame+'" stroke="rgba(0,0,0,.15)"/><path d="'+hole+'" '+cut+'/><rect width="400" height="500" '+cut+'/>'));
+  // spacers
+  let strips='';for(let r=0;r<8;r++){const y=r*60+6;strips+='<rect x="0" y="'+y+'" width="400" height="48" fill="#F2ECE2" '+cut+'/>';for(const f of[12,24,36])strips+='<line x1="0" x2="400" y1="'+(y+f)+'" y2="'+(y+f)+'" stroke="#8A7F74" stroke-width=".8" stroke-dasharray="2 3"/>'}
+  pages+=sheet('+','Spacer strips','Cut out, fold on the dotted lines into square tubes, then cut each tube into short pieces',svg(strips));
+  return '<!doctype html><html><head><meta charset="utf-8"><title>'+name+' · print to build</title><style>@page{size:letter;margin:.45in}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#2B2520;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.sheet{page-break-after:always;break-after:page;height:10.05in;display:flex;flex-direction:column;gap:.12in}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet header{display:flex;align-items:baseline;gap:.15in;font-size:12pt}.sheet header b{font-size:20pt}.sheet header em{margin-left:auto;font-size:10pt;color:#7A7068}'+
+    '.sheet svg{width:100%;flex:1;min-height:0}.sheet footer{font-size:8pt;color:#9A9088;text-align:center}.intro h1{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:34pt;margin:0}.intro .lede{font-size:13pt}.intro h2{font-size:10pt;letter-spacing:.1em;text-transform:uppercase;color:#7A7068;margin:.15in 0 .05in}.intro ol{font-size:12pt;line-height:1.6;padding-left:.25in}.sideview{width:100%;height:2in}.small{font-size:9pt;color:#7A7068}</style></head><body>'+pages+'</body></html>';
+}
+$('print').onclick=()=>{
+  stopTime();let f=$('printFrame');if(f)f.remove();f=document.createElement('iframe');f.id='printFrame';f.title='Printable layers';
+  Object.assign(f.style,{position:'fixed',right:'0',bottom:'0',width:'0',height:'0',border:'0',visibility:'hidden'});
+  f.srcdoc=printHTML();document.body.appendChild(f);
+  f.onload=()=>{snip(false);toast('Print or “Save as PDF”, then cut and stack the layers');setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Could not open the print window')}},150)};
+};
 
 /* ---------- sound: paper rustles, scissors snip, crickets at night ---------- */
 let ac=null,soundOn=true,noiseBuf=null,crickG=null;
@@ -356,7 +445,7 @@ $('again').onclick=()=>{
   if(D.history.length&&Date.now()-armed>3000){armed=Date.now();$('again').classList.add('hot');$('again').querySelector('.lbl').textContent='Tap again';toast('This replaces your diorama. Tap New again to start over.');
     setTimeout(()=>{$('again').classList.remove('hot');$('again').querySelector('.lbl').textContent='New'},3000);return}
   armed=0;$('again').classList.remove('hot');$('again').querySelector('.lbl').textContent='New';
-  stopTime();setMode('look');D=generate();render(true);rustle(1);persist()};
+  stopTime();setMode('look');D=generate(D.style==='city'?'city':undefined);PL.scenes[PL.cur]=D;render(true);rustle(1);persist()};
 addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea'))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
@@ -365,8 +454,8 @@ addEventListener('keydown',e=>{
   if(e.key==='t'||e.key==='T')$('time').click();
 });
 
-D=load();const fresh=!D;if(!D)D=generate();
-render(true);setMode('look');if(fresh)persist();
+D=load();placesUI();
+render(true);setMode('look');persist();
 function connect(){if(!(window.claude&&typeof window.claude.use==='function'))return false;$('back').href='https://claude.ai/artifact/8XtxNzRVg4mMWQh9EwK3sc';return true}
 if(!connect())addEventListener('load',()=>{if(!connect())setTimeout(connect,1500)});
 })();
