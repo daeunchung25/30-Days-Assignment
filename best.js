@@ -10,6 +10,8 @@ window.BEST = [
     title: "Ink",
     from: 26,
     what: "Rebuilt as a real fluid simulation, then turned into hydro dipping. I drop and stir inks until the pattern is right, and it becomes a film on the water. I dip a vase, mug, ball, phone case or helmet through it, choosing the angle, depth, base coat and finish, and the film wraps around the object, stretching on the steep sides like the real process.",    cover: "best/ink/ink-cover.jpg"
+    link: "best/ink/",
+    cover: "best/ink/ink-cover.jpg",
   },
   {
     title: "Asked Again",
